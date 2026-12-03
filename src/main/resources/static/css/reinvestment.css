@@ -1,0 +1,51 @@
+/* Portfolio Status Pills */
+.badge-active {
+    background-color: #d1e7dd;
+    color: #0f5132;
+    font-weight: 600;
+    padding: 0.4em 0.85em;
+}
+
+.badge-withdrawn {
+    background-color: #e2e3e5;
+    color: #41464b;
+    font-weight: 600;
+    padding: 0.4em 0.85em;
+}
+
+/* Pure-CSS Selectable Policy Cards */
+.policy-radio-input {
+    display: none;
+}
+
+.policy-option-card {
+    display: block;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.policy-option-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+}
+
+.policy-radio-input:checked + .policy-option-card {
+    border-color: var(--etiqa-yellow);
+    background-color: #fffdf5;
+    box-shadow: 0 4px 12px rgba(253, 185, 19, 0.25);
+}
+
+.policy-radio-input:checked + .policy-option-card .select-label::after {
+    content: " (Selected)";
+    color: #198754;
+    font-weight: 700;
+}
+
+/* Table Refinements */
+.portfolio-table thead th {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #6c757d;
+}

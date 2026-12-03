@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Payout Reinvestment', '/css/reinvestment.css')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <!-- Left Sidebar (pass 'home', 'payment', 'reinvestment', or 'officer') -->
+    <aside th:replace="~{fragments/layout :: sidebar('home')}"></aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <!-- Page Header, KPI Cards, Reinvestment Form, and Portfolio Withdrawal Table -->
+
+        <div th:replace="~{fragments/layout :: scripts('/js/reinvestment.js')}"></div>
+    </main>
+</div>
+
+</body>
+</html>

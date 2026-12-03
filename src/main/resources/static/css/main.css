@@ -1,0 +1,133 @@
+:root {
+    --etiqa-yellow: #FDB913;
+    --etiqa-yellow-hover: #e5a50a;
+    --etiqa-dark: #1E1E1E;
+    --etiqa-sidebar-hover: #2C2C2C;
+    --etiqa-bg: #F4F6F9;
+    --etiqa-card-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    --sidebar-width: 260px;
+}
+
+body {
+    background-color: var(--etiqa-bg);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #212529;
+    margin: 0;
+}
+
+/* App Shell Layout */
+.app-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Fixed Left Sidebar */
+.etiqa-sidebar {
+    width: var(--sidebar-width);
+    background-color: var(--etiqa-dark);
+    color: #ffffff;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    border-right: 4px solid var(--etiqa-yellow);
+    z-index: 1000;
+}
+
+.sidebar-brand {
+    padding: 1.35rem 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-brand span {
+    color: var(--etiqa-yellow);
+    font-weight: 800;
+}
+
+.sidebar-section-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #8c939a;
+    padding: 0.5rem 0.75rem 0.25rem;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    padding: 0.7rem 0.95rem;
+    color: #d1d5db;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.sidebar-link:hover {
+    background-color: var(--etiqa-sidebar-hover);
+    color: #ffffff;
+}
+
+.sidebar-link.active {
+    background-color: var(--etiqa-yellow);
+    color: var(--etiqa-dark);
+    font-weight: 700;
+}
+
+/* Main Content Area (Right of Sidebar) */
+.main-content {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    padding: 2rem;
+    min-width: 0;
+}
+
+/* Responsive Collapse on Narrow Screens */
+@media (max-width: 768px) {
+    .app-wrapper {
+        flex-direction: column;
+    }
+    .etiqa-sidebar {
+        position: relative;
+        width: 100%;
+        border-right: none;
+        border-bottom: 4px solid var(--etiqa-yellow);
+    }
+    .main-content {
+        margin-left: 0;
+        padding: 1.25rem;
+    }
+}
+
+/* Brand Buttons */
+.btn-etiqa {
+    background-color: var(--etiqa-yellow);
+    color: var(--etiqa-dark);
+    font-weight: 600;
+    border: none;
+    border-radius: 50rem;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-etiqa:hover {
+    background-color: var(--etiqa-yellow-hover);
+    color: var(--etiqa-dark);
+}
+
+/* Shared Cards */
+.etiqa-card {
+    background-color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    box-shadow: var(--etiqa-card-shadow);
+    overflow: hidden;
+}
+
+.etiqa-card-header {
+    background-color: var(--etiqa-dark);
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 3px solid var(--etiqa-yellow);
+}

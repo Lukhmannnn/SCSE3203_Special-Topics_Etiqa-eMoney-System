@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Payout Reinvestment', '/css/reinvestment.css')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <!-- Left Sidebar -->
+    <aside th:replace="~{fragments/layout :: sidebar('reinvestment')}"></aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <!-- Top Page Header & Prominent Payout Balance Banner -->
+        <div class="etiqa-card mb-4">
+            <div class="p-4 bg-dark text-white d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3"
+                 style="border-bottom: 4px solid var(--etiqa-yellow);">
+                <div>
+                    <span class="badge bg-warning text-dark fw-bold mb-2">ETIQA eMONEY WEALTH &amp; PROTECTION</span>
+                    <h3 class="fw-bold mb-1">Claim Payout Reinvestment</h3>
+                    <p class="text-light text-opacity-75 mb-0 small">
+                        Channel your approved claim payout directly into Etiqa Takaful, Medical, Motor, or Investment-Linked policies.
+                    </p>
+                </div>
+
+                <!-- Highlighted Payout Balance Box -->
+                <div class="bg-black bg-opacity-50 border border-warning rounded-3 px-4 py-3 text-md-end">
+                    <div class="text-warning small text-uppercase fw-bold">
+                        <i class="bi bi-wallet2 me-1"></i> Available Claim Payout Balance
+                    </div>
+                    <div class="fs-2 fw-bold text-white mt-1">
+                        RM <span th:text="${#numbers.formatDecimal(availablePayoutBalance, 1, 'COMMA', 2, 'POINT')}">12,500.00</span>
+                    </div>
+                    <div class="text-success small">
+                        <i class="bi bi-check-circle-fill me-1"></i> Ready for instant policy allocation
+                    </div>
+                </div>
+            </div>
+
+            <!-- Secondary Portfolio Metrics Strip -->
+            <div class="row g-0 bg-white text-center border-top">
+                <div class="col-md-4 p-3 border-end">
+                    <small class="text-muted text-uppercase fw-semibold d-block">Active Reinvested Principal</small>
+                    <span class="fs-5 fw-bold text-dark">
+                        RM <span th:text="${#numbers.formatDecimal(totalInvested, 1, 'COMMA', 2, 'POINT')}">5,000.00</span>
+                    </span>
+                </div>
+                <div class="col-md-4 p-3 border-end">
+                    <small class="text-muted text-uppercase fw-semibold d-block">Accrued Yield / Bonus</small>
+                    <span class="fs-5 fw-bold text-success">
+                        + RM <span th:text="${#numbers.formatDecimal(totalDividends, 1, 'COMMA', 2, 'POINT')}">135.00</span>
+                    </span>
+                </div>
+                <div class="col-md-4 p-3">
+                    <small class="text-muted text-uppercase fw-semibold d-block">Portfolio Records</small>
+                    <span class="fs-5 fw-bold text-dark" th:text="${#lists.size(portfolioList)} + ' Policies'">1 Policies</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Unified Reinvestment Form (Policy Cards + Allocation Inputs) -->
+        <form th:action="@{/reinvestment/create}" method="post" class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-grid-1x2-fill text-warning me-2"></i>1. Choose an Etiqa Policy to Reinvest
+                </h5>
+                <span class="text-muted small">Click any policy card to select it</span>
+            </div>
+
+            <!-- Policy Cards Row -->
+            <div class="row g-3 mb-4">
+                <!-- Policy 1 -->
+                <div class="col-md-6 col-xl-3">
+                    <input type="radio" name="fundName" id="policy1"
+                           value="Etiqa Dana Safi (Investment-Linked)" class="policy-radio-input" checked>
+                    <label for="policy1" class="etiqa-card h-100 policy-option-card p-3">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-success-subtle text-success">Shariah Wealth</span>
+                            <span class="fw-bold text-dark small">5.40% p.a.</span>
+                        </div>
+                        <h6 class="fw-bold mb-1">Etiqa Dana Safi</h6>
+                        <p class="text-muted small mb-3">
+                            Shariah-compliant equity &amp; sukuk growth plan for long-term wealth accumulation.
+                        </p>
+                        <div class="pt-2 border-top d-flex justify-content-between align-items-center small">
+                            <span class="text-muted">Min: RM 100</span>
+                            <span class="fw-semibold text-warning-emphasis select-label">Select Plan</span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Policy 2 -->
+                <div class="col-md-6 col-xl-3">
+                    <input type="radio" name="fundName" id="policy2"
+                           value="Etiqa e-Protect Family Takaful" class="policy-radio-input">
+                    <label for="policy2" class="etiqa-card h-100 policy-option-card p-3">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-primary-subtle text-primary">Family Takaful</span>
+                            <span class="fw-bold text-dark small">4.80% p.a.</span>
+                        </div>
+                        <h6 class="fw-bold mb-1">e-Protect Family Takaful</h6>
+                        <p class="text-muted small mb-3">
+                            Comprehensive hibah &amp; family income protection with annual surplus sharing.
+                        </p>
+                        <div class="pt-2 border-top d-flex justify-content-between align-items-center small">
+                            <span class="text-muted">Min: RM 100</span>
+                            <span class="fw-semibold text-warning-emphasis select-label">Select Plan</span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Policy 3 -->
+                <div class="col-md-6 col-xl-3">
+                    <input type="radio" name="fundName" id="policy3"
+                           value="Etiqa e-Medical Pass Takaful" class="policy-radio-input">
+                    <label for="policy3" class="etiqa-card h-100 policy-option-card p-3">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-info-subtle text-info-emphasis">Medical &amp; Health</span>
+                            <span class="fw-bold text-dark small">4.25% p.a.</span>
+                        </div>
+                        <h6 class="fw-bold mb-1">e-Medical Pass Takaful</h6>
+                        <p class="text-muted small mb-3">
+                            Pre-fund annual hospitalisation &amp; surgical coverage with no-claim cash bonus.
+                        </p>
+                        <div class="pt-2 border-top d-flex justify-content-between align-items-center small">
+                            <span class="text-muted">Min: RM 100</span>
+                            <span class="fw-semibold text-warning-emphasis select-label">Select Plan</span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Policy 4 -->
+                <div class="col-md-6 col-xl-3">
+                    <input type="radio" name="fundName" id="policy4"
+                           value="Etiqa Private Car Takaful Renewal" class="policy-radio-input">
+                    <label for="policy4" class="etiqa-card h-100 policy-option-card p-3">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-warning-subtle text-warning-emphasis">Motor &amp; Windshield</span>
+                            <span class="fw-bold text-dark small">3.90% p.a.</span>
+                        </div>
+                        <h6 class="fw-bold mb-1">Private Car Takaful Reserve</h6>
+                        <p class="text-muted small mb-3">
+                            Lock payout credit toward next year's comprehensive motor &amp; windscreen renewal.
+                        </p>
+                        <div class="pt-2 border-top d-flex justify-content-between align-items-center small">
+                            <span class="text-muted">Min: RM 100</span>
+                            <span class="fw-semibold text-warning-emphasis select-label">Select Plan</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Allocation Details Bar -->
+            <div class="etiqa-card">
+                <div class="etiqa-card-header">
+                    <i class="bi bi-sliders me-2 text-warning"></i>2. Enter Allocation Details
+                </div>
+                <div class="p-4">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Source Approved Claim</label>
+                            <select name="claimRef" class="form-select" required>
+                                <option value="CLM-88412">CLM-88412 &mdash; Motor Own Damage Payout</option>
+                                <option value="CLM-88905">CLM-88905 &mdash; Windshield Repair Claim</option>
+                                <option value="CLM-89120">CLM-89120 &mdash; Medical Outpatient Reimbursement</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">
+                                Reinvestment Amount (Max: RM <span th:text="${#numbers.formatDecimal(availablePayoutBalance, 1, 'COMMA', 2, 'POINT')}"></span>)
+                            </label>
+                            <input type="number" step="0.01" min="100" th:max="${availablePayoutBalance}"
+                                   name="amount" class="form-control" placeholder="e.g. 2500.00" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-etiqa w-100 py-2">
+                                Confirm Policy Reinvestment
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" name="autoCompound" value="true" id="autoCompoundCheck" checked>
+                        <label class="form-check-label small" for="autoCompoundCheck">
+                            Auto-reinvest annual surplus / dividends into selected policy
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Section 3: Active Policy Reinvestment Table & Withdrawal -->
+        <div class="etiqa-card">
+            <div class="etiqa-card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-journal-check me-2 text-warning"></i>My Reinvested Policies</span>
+                <span class="badge bg-warning text-dark" th:text="${#lists.size(portfolioList)} + ' Records'"></span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 portfolio-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Ref ID</th>
+                            <th>Etiqa Policy</th>
+                            <th>Allocated (RM)</th>
+                            <th>Rate</th>
+                            <th>Accrued</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${portfolioList}">
+                            <td>
+                                <div class="fw-bold" th:text="${item.reinvestId}"></div>
+                                <small class="text-muted" th:text="${item.claimRef} + ' &bull; ' + ${item.date}"></small>
+                            </td>
+                            <td class="fw-semibold" th:text="${item.fundName}"></td>
+                            <td th:text="${#numbers.formatDecimal(item.principal, 1, 'COMMA', 2, 'POINT')}"></td>
+                            <td th:text="${item.yieldRate}"></td>
+                            <td class="text-success fw-semibold"
+                                th:text="'+ ' + ${#numbers.formatDecimal(item.accruedDividend, 1, 'COMMA', 2, 'POINT')}"></td>
+                            <td>
+                                <span class="badge rounded-pill"
+                                      th:classappend="${item.status == 'ACTIVE'} ? 'badge-active' : 'badge-withdrawn'"
+                                      th:text="${item.status}"></span>
+                            </td>
+                            <td>
+                                <form th:if="${item.status == 'ACTIVE'}" th:action="@{/reinvestment/withdraw}" method="post">
+                                    <input type="hidden" name="reinvestId" th:value="${item.reinvestId}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                                            title="Incurs 1% early exit fee">
+                                        Withdraw
+                                    </button>
+                                </form>
+                                <span th:if="${item.status != 'ACTIVE'}" class="text-muted small">Withdrawn</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(portfolioList)}">
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                No active policy reinvestments yet. Choose an Etiqa policy above to get started.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </main>
+</div>
+
+</body>
+</html>
