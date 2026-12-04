@@ -5,8 +5,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>eTiqa+ eMoney | Payout & Withdrawal | Claims Officer</title>
-    <link rel="styleshee" th:href="@{/css/payout.css}"/>
+    <link rel="styleshee" th:href="@{/css/payout.css}" />
 </head>
+
 <body>
     <header>
         <div>
@@ -19,8 +20,146 @@
         </div>
     </header>
     <main>
+        <div th:if="${successMessage}" th:text="${successMessage}">
+            Payout request approved successfully.
+        </div>
 
+        <p>Pending Payouts</p>
+        <div th:text="${pendingCount} + ' Requests'">10 Requests</div>
+        <p>Awaiting officer review & approval</p>
+
+        <p>Pending Payout Volume</p>
+        <div th:text="'RM + ${#numbers.formatDecimal(pendingVolume, 1, 'COMMA', 2, 'POINT')}">
+            RM 18,450.00
+        </div>
+        <div>
+            <p>Approved Today</p>
+            <div th:text="${approvedTodayCount} + ' Payouts'">9 Payout</div>
+            <p>Credited to customer eMoney wallets</p>
+        </div>
+
+        <section>
+            <div>
+                <h3>Claim Payout Approval Queue</h3>
+                <p>Review submitted claim payouts and approve disbursements to customer eMoeny wallets.</p>
+            </div>
+
+            <div>
+                <form th:action="@{/officer/payouts}" method="get">
+                    <input type="hidden" name="status"
+                        th:value="${currentStatus != null ? currentStatus : 'PENDING'}" />
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="Search Payout Reference" />
+                    <button type="submit">Search</button>
+                </form>
+
+                <div>
+                    <a th:href="@{/officer/payouts(status='PENDING')}"
+                        th:classappend="${currentStatus == 'PENDING' or currentStatus == null} ? 'active">PENDING</a>
+                    <a th:href="@{/officer/payouts(status='APPROVED')}"
+                        th:classappend="${currentStatus == 'APPROVED'} ? 'active'">APPROVED</a>
+                    <a th:href="@{/officer/payouts(status='ALL')}"
+                        th:classappend="${currentStatus == 'ALL'} ? 'active'">ALL</a>
+                </div>
+            </div>
+
+            <div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Payout Reference</th>
+                            <th>Customer</th>
+                            <th>Claim Details</th>
+                            <th>Submitted Date</th>
+                            <th>Payout Amount (RM)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(payouts)}">
+                            <td>
+                                No payout requests found for the selected filter.
+                            </td>
+                        </tr>
+
+                        <tr th:each="payout:${payouts}">
+                            <td class="mono" th:text="${payout.referenceId}">PAY-001</td>
+                            <td>
+                                <div th:text="${payout.customerName}">Sarah</div>
+                                <div th:text="${payout.customerIc}">011111-12-2222</div>
+                            </td>
+                            <td>
+                                <div th:text="${payout.claimNumber}">CLAIM-001</div>
+                                <div th:text="${payout.claimDescription}">Motor Insurance Claim</div>
+                            </td>
+                            <td th:text="${#temporals.format(payout.createdAt, 'dd MMM yyy')}">04 Dec 2026</td>
+                            <td th:text="'+ ' + ${numbers.formatDecimal(payout.amount,1,'COMMA',2,'POINT')}">
+                                + 500.00
+                            </td>
+                            <td>
+                                <span th:classappend="'badge-' + ${payout.status}"
+                                    th:text="${payout.status}">PENDING</span>
+                            </td>
+                            <td>
+                                <button type="button" th:if="${payout.status == 'PENDING'}" th:data-id="${payout.id}"
+                                    th:data-ref="${payout.referenceId}" th:data-customer="${payout.customerName}"
+                                    th:data-claim="${payout.claimNumber + ' - ' + payout.claimDescription}"
+                                    th:data-amount="${#numbers.formatDecimal(payout.amount, 1, 'COMMA', 2, 'POINT')}"
+                                    onclick="openReviewModal(this)">Approve</button>
+
+                                <span th:if="$payout.status == 'APPROVED'">
+                                    APPROVED
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </main>
+
+    <dialo id="reviewModal">
+        <div>
+            <h4>Review and Approve Payout</h4>
+            <button type="button" onclick="document.getElementById('reviewModal').close()">&times;</button>
+        </div>
+
+        <div class="detail-summary">
+            <div><strong>Payout Reference:</strong><span id="modalRef">PAY-0000</span></strong></div>
+            <div><strong>Customer:</strong> <span id="modalCustomer">-</span></div>
+            <div><strong>Approved Claim:</strong> <span id="modalClaim">-</span></div>
+            <div><strong>Payout Amount:</strong> RM <span id="modalAmount" style="font-weight: 700;">0.00</span></div>
+        </div>
+        <form id="approveForm" method="post">
+            <div class="form-group">
+                <label for="remarks">Verification Remarks (Optional)</label>
+                <textarea id="remarks" name="remarks" rows="3" class="form-control"
+                    placeholder="e.g., Claim settlement verified and cleared for eMoney wallet credit."></textarea>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary"
+                    onclick="document.getElementById('reviewModal').close()">Cancel</button>
+                <button type="submit" class="btn btn-approve"
+                    onclick="return confirm('Confirm approval of this payout?');">
+                    Approve Payout
+                </button>
+            </div>
+        </form>
+        </dialog>
+
+        <script>
+            function openReviewModal(button) {
+                const id = button.getAttribute('data-id');
+                document.getElementById('modalRef').innerText = button.getAttribute('data-ref');
+                document.getElementById('modalCustomer').innerText = button.getAttribute('data-customer');
+                document.getElementById('modalClaim').innerText = button.getAttribute('data-claim');
+                document.getElementById('modalAmount').innerText = button.getAttribute('data-amount');
+
+                document.getElementById('approveForm').setAttribute('action', '/officer/payouts/' + id + '/approve');
+
+                document.getElementById('reviewModal').showModal();
+            }
+        </script>
 </body>
 
 </html>
