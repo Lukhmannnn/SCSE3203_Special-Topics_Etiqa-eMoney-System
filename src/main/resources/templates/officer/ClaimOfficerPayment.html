@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>eTiqa+ eMoney | Payout & Withdrawal | Claims Officer</title>
-    <link rel="styleshee" th:href="@{/css/payout.css}" />
+    <link rel="stylesheet" th:href="@{/css/payout.css}" />
 </head>
 
 <body>
@@ -29,19 +29,19 @@
         <p>Awaiting officer review & approval</p>
 
         <p>Pending Payout Volume</p>
-        <div th:text="'RM + ${#numbers.formatDecimal(pendingVolume, 1, 'COMMA', 2, 'POINT')}">
+        <div th:text="'RM ' + ${#numbers.formatDecimal(pendingVolume, 1, 'COMMA', 2, 'POINT')}">
             RM 18,450.00
         </div>
         <div>
             <p>Approved Today</p>
-            <div th:text="${approvedTodayCount} + ' Payouts'">9 Payout</div>
+            <div th:text="${approvedTodayCount} + ' Payouts'">9 Payouts</div>
             <p>Credited to customer eMoney wallets</p>
         </div>
 
         <section>
             <div>
                 <h3>Claim Payout Approval Queue</h3>
-                <p>Review submitted claim payouts and approve disbursements to customer eMoeny wallets.</p>
+                <p>Review submitted claim payouts and approve disbursements to customer eMoney wallets.</p>
             </div>
 
             <div>
@@ -54,7 +54,7 @@
 
                 <div>
                     <a th:href="@{/officer/payouts(status='PENDING')}"
-                        th:classappend="${currentStatus == 'PENDING' or currentStatus == null} ? 'active">PENDING</a>
+                        th:classappend="${currentStatus == 'PENDING' or currentStatus == null} ? 'active'">PENDING</a>
                     <a th:href="@{/officer/payouts(status='APPROVED')}"
                         th:classappend="${currentStatus == 'APPROVED'} ? 'active'">APPROVED</a>
                     <a th:href="@{/officer/payouts(status='ALL')}"
@@ -71,12 +71,13 @@
                             <th>Claim Details</th>
                             <th>Submitted Date</th>
                             <th>Payout Amount (RM)</th>
+                            <th>Status</th>
                             <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr th:if="${#lists.isEmpty(payouts)}">
-                            <td>
+                            <td colspan="7" style="text-align: center;">
                                 No payout requests found for the selected filter.
                             </td>
                         </tr>
@@ -91,8 +92,8 @@
                                 <div th:text="${payout.claimNumber}">CLAIM-001</div>
                                 <div th:text="${payout.claimDescription}">Motor Insurance Claim</div>
                             </td>
-                            <td th:text="${#temporals.format(payout.createdAt, 'dd MMM yyy')}">04 Dec 2026</td>
-                            <td th:text="'+ ' + ${numbers.formatDecimal(payout.amount,1,'COMMA',2,'POINT')}">
+                            <td th:text="${#temporals.format(payout.createdAt, 'dd MMM yyyy')}">04 Dec 2026</td>
+                            <td th:text="'+ ' + ${#numbers.formatDecimal(payout.amount,1,'COMMA',2,'POINT')}">
                                 + 500.00
                             </td>
                             <td>
@@ -106,7 +107,7 @@
                                     th:data-amount="${#numbers.formatDecimal(payout.amount, 1, 'COMMA', 2, 'POINT')}"
                                     onclick="openReviewModal(this)">Approve</button>
 
-                                <span th:if="$payout.status == 'APPROVED'">
+                                <span th:if="${payout.status == 'APPROVED'}">
                                     APPROVED
                                 </span>
                             </td>
@@ -117,14 +118,14 @@
         </section>
     </main>
 
-    <dialo id="reviewModal">
+    <dialog id="reviewModal">
         <div>
             <h4>Review and Approve Payout</h4>
             <button type="button" onclick="document.getElementById('reviewModal').close()">&times;</button>
         </div>
 
         <div class="detail-summary">
-            <div><strong>Payout Reference:</strong><span id="modalRef">PAY-0000</span></strong></div>
+            <div><strong>Payout Reference:</strong><span id="modalRef">PAY-0000</span></div>
             <div><strong>Customer:</strong> <span id="modalCustomer">-</span></div>
             <div><strong>Approved Claim:</strong> <span id="modalClaim">-</span></div>
             <div><strong>Payout Amount:</strong> RM <span id="modalAmount" style="font-weight: 700;">0.00</span></div>
