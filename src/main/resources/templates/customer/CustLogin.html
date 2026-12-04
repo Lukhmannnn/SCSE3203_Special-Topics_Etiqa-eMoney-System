@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Log In', '/css/user.css')}"></head>
+<body class="auth-body">
+
+<div class="auth-shell">
+    <!-- Brand panel -->
+    <section class="auth-brand-panel">
+        <a th:href="@{/}" class="auth-brand text-decoration-none"><span>Etiqa</span> eMoney</a>
+        <h1>Your Etiqa payouts, in one wallet</h1>
+        <p>Check your balance, track payouts and decide whether to withdraw or reinvest.</p>
+        <ul class="auth-feature-list list-unstyled mb-0">
+            <li><i class="bi bi-wallet2"></i> Live eMoney balance</li>
+            <li><i class="bi bi-geo-alt"></i> Track every payout from request to credit</li>
+            <li><i class="bi bi-graph-up-arrow"></i> Reinvest into protection plans</li>
+        </ul>
+    </section>
+
+    <!-- Login form -->
+    <section class="auth-form-panel">
+        <div class="auth-card etiqa-card">
+            <div class="etiqa-card-header">Log in</div>
+            <div class="p-4">
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label" for="email">Email</label>
+                        <input class="form-control" type="email" id="email" name="email"
+                               th:value="${draftEmail}" autocomplete="username" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="password">Password</label>
+                        <input class="form-control" type="password" id="password" name="password"
+                               autocomplete="current-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-etiqa w-100 py-2">Log in</button>
+                </form>
+
+                <p class="auth-switch">New customer? <a th:href="@{/register}">Create an account</a></p>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </section>
+</div>
+
+</body>
+</html>

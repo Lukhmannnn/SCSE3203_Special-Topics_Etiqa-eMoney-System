@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Create Account', '/css/user.css')}"></head>
+<body class="auth-body">
+
+<div class="auth-shell">
+    <!-- Brand panel -->
+    <section class="auth-brand-panel">
+        <a th:href="@{/}" class="auth-brand text-decoration-none"><span>Etiqa</span> eMoney</a>
+        <h1>Open your eMoney wallet</h1>
+        <p>Registering links your policies to a wallet where every Etiqa payout lands.</p>
+        <ul class="auth-feature-list list-unstyled mb-0">
+            <li><i class="bi bi-lightning-charge-fill"></i> Receive claims, cashback and surplus instantly</li>
+            <li><i class="bi bi-shield-plus"></i> Reinvest into Etiqa policies in one step</li>
+            <li><i class="bi bi-bank"></i> Withdraw to your own bank account</li>
+        </ul>
+    </section>
+
+    <!-- Registration form -->
+    <section class="auth-form-panel">
+        <div class="auth-card etiqa-card">
+            <div class="etiqa-card-header">Create your account</div>
+            <div class="p-4">
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+
+                <form th:action="@{/register}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label" for="fullName">Full name</label>
+                        <input class="form-control" type="text" id="fullName" name="fullName"
+                               th:value="${draft?.fullName}" autocomplete="name" required>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label class="form-label" for="icNumber">IC number</label>
+                            <input class="form-control" type="text" id="icNumber" name="icNumber"
+                                   th:value="${draft?.icNumber}" placeholder="950101-14-5678"
+                                   pattern="\d{6}-?\d{2}-?\d{4}" title="For example 950101-14-5678" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="phone">Phone number</label>
+                            <input class="form-control" type="tel" id="phone" name="phone"
+                                   th:value="${draft?.phone}" placeholder="012-345 6789" autocomplete="tel" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="email">Email</label>
+                        <input class="form-control" type="email" id="email" name="email"
+                               th:value="${draft?.email}" autocomplete="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="password">Password</label>
+                        <input class="form-control" type="password" id="password" name="password"
+                               minlength="8" autocomplete="new-password" aria-describedby="passwordHelp" required>
+                        <div id="passwordHelp" class="form-text">At least 8 characters, with a number and a symbol.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="confirmPassword">Confirm password</label>
+                        <input class="form-control" type="password" id="confirmPassword" name="confirmPassword"
+                               autocomplete="new-password" required>
+                    </div>
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="terms" required>
+                        <label class="form-check-label" for="terms">
+                            I understand eMoney can be used to pay for Etiqa products or be transferred to my own bank account.
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-etiqa w-100 py-2">Create account</button>
+                </form>
+
+                <p class="auth-switch">Already registered? <a th:href="@{/login}">Log in</a></p>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </section>
+</div>
+
+</body>
+</html>
