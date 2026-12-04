@@ -1,31 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>eTiqa+ eMoney | Payout & Withdrawal | Claims Officer</title>
-    <script src="https://cdn.tailwind.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        etiqa: {
-                            yellow: '#FFCC00',
-                            yellowHover: '#E6B800',
-                            dark: '#1E1E1E',
-                            gray: '#F4F5F7'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <link rel="styleshee" th:href="@{/css/payout.css}"/>
 </head>
 <body>
     <header>
-
+        <div>
+            <div>
+                eTiqa+ | eMoney Wallet | Claims Officer
+            </div>
+            <div>
+                Welcome !
+            </div>
+        </div>
     </header>
     <main>
 
