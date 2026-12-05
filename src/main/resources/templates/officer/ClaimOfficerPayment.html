@@ -101,11 +101,14 @@
                                     th:text="${payout.status}">PENDING</span>
                             </td>
                             <td>
-                                <button type="button" th:if="${payout.status == 'PENDING'}" th:data-id="${payout.id}"
-                                    th:data-ref="${payout.referenceId}" th:data-customer="${payout.customerName}"
-                                    th:data-claim="${payout.claimNumber + ' - ' + payout.claimDescription}"
-                                    th:data-amount="${#numbers.formatDecimal(payout.amount, 1, 'COMMA', 2, 'POINT')}"
-                                    onclick="openReviewModal(this)">Approve</button>
+                                <button type="button" 
+                                        th:if="${payout.status == 'PENDING'}" 
+                                        th:data-id="${payout.id}"
+                                        th:data-ref="${payout.referenceId}" 
+                                        th:data-customer="${payout.customerName}"
+                                        th:data-claim="${payout.claimNumber + ' - ' + payout.claimDescription}"
+                                        th:data-amount="${#numbers.formatDecimal(payout.amount, 1, 'COMMA', 2, 'POINT')}"
+                                        onclick="openReviewModal(this)">Approve</button>
 
                                 <span th:if="${payout.status == 'APPROVED'}">
                                     APPROVED
