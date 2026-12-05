@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>eTiqa+ eMoney | Payout & Withdrawal | Customer</title>
-    <link rel="stylesheet" th:href="@{/css/payout.css}"/>
+    <link rel="stylesheet" href="../../static/css/payout.css" th:href="@{/css/payout.css}"/>
 </head>
 <body>
     <header>
@@ -22,7 +22,7 @@
         <section>
             <div>
                 <p>Total eMoney Balance</p>
-                <h1 th:text="'RM + ' ${#numbers.formatDecimal(walletBalance, 1,'COMMA', 2, 'POINT')}">RM 2000.00</h1>
+                <h1 th:text="'RM ' + ${#numbers.formatDecimal(walletBalance, 1,'COMMA', 2, 'POINT')}">RM 2000.00</h1>
             </div>
             <div>
                 <button type="button" onclick="document.getElementById('payoutModal').showModal()">
@@ -42,7 +42,7 @@
                     th:classappend="${currentStatus == 'ALL' or currentStatus == null} ? 'active'">All
                 </a>
                 <a th:href="@{/emoney/payouts(status='PENDING')}"
-                    th:classappend="${currentSatus == 'PENDING'} ? 'active'"?>Pending
+                    th:classappend="${currentStatus == 'PENDING'} ? 'active'"?>Pending
                 </a>
                 <a th:href="@{/emoney/payouts(status=='APPROVED')}"
                     th:classappend="${currentStatus == 'APPROVED'} ? 'active'">Approved</a>"
@@ -68,7 +68,7 @@
                         </tr>
 
                         <tr th:each="tx:${transactions}">
-                            <td>TRA-001</td>
+                            <td class="mono" th:text="${tx.referenceId}">TRA-001</td>
                             <td>
                                 <div th:text="${tx.type}">Withdrawal</div>
                                 <div th:text="${tx.detail}">-</div>
@@ -80,7 +80,7 @@
                             </td>
                             <td>
                                 <span th:classappend="'badge-' + ${tx.status}"
-                                        th:text="{$tx.status}">
+                                        th:text="${tx.status}">
                                     PENDING
                                 </span>
                             </td>
@@ -140,7 +140,7 @@
             <select id="bankAccountId" name="bankAccountId" required>
                 <option th:each="bank: ${linkedBanks}"
                         th:value="${bank.id}"
-                        th.text="${bank.bankName + ' (' + bank.maskedNumber + ')'}">
+                        th:text="${bank.bankName + ' (' + bank.maskedNumber + ')'}">
                     Maybank (****)
                 </option>
             </select>
