@@ -54,8 +54,8 @@
 
                 <div>
                     <a th:href="@{/officer/payouts(status='PENDING')}"
-                        th:classappend="${currentStatus == 'PENDING' or currentStatus == null} ? 'active'">PENDING</a>
-                    <a th:href="@{/officer/payouts(status='APPROVED')}"
+                        th:classappend="${currentStatus == 'PENDING' or currentStatus ==s null} ? 'active'">PENDING</a>
+                    <a th:href="@{/officer/payouts(status='APPROVED', keyword=${keyword})}"
                         th:classappend="${currentStatus == 'APPROVED'} ? 'active'">APPROVED</a>
                     <a th:href="@{/officer/payouts(status='ALL')}"
                         th:classappend="${currentStatus == 'ALL'} ? 'active'">ALL</a>
