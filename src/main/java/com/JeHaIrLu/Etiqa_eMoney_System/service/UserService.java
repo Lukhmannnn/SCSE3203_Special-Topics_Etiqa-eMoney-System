@@ -42,7 +42,7 @@ public class UserService {
         users.add(new User("USR-005", "Farah Ismail", "910820-10-5566", "farah.ismail@etiqa.com", "017-334 7788",
                 "", UserRole.FINANCE_OFFICER, UserStatus.ACTIVE, 0.00, false, LocalDate.of(2025, 11, 3)));
         users.add(new User("USR-006", "Daniel Tan", "890707-07-9090", "daniel.tan@etiqa.com", "012-901 4455",
-                "", UserRole.RISK_OFFICER, UserStatus.ACTIVE, 0.00, false, LocalDate.of(2025, 12, 1)));
+                "", UserRole.CUSTOMER, UserStatus.ACTIVE, 0.00, false, LocalDate.of(2025, 12, 1)));
         users.add(new User("USR-007", "Irfan Syahmi", "960214-14-3030", "irfan.syahmi@etiqa.com", "011-2345 6677",
                 "", UserRole.ADMINISTRATOR, UserStatus.ACTIVE, 0.00, false, LocalDate.of(2025, 10, 15)));
         users.add(new User("USR-008", "Dato' Rahim", "720901-14-2020", "rahim@etiqa.com", "012-777 1212",

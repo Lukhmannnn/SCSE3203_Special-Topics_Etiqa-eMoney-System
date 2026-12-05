@@ -1,0 +1,264 @@
+/* =====================================================
+   User Management module (register, login, profile,
+   roles, account status). Loaded through the head
+   fragment: head('Title', '/css/user.css')
+   ===================================================== */
+
+/* ---------- Login and registration screens ---------- */
+.auth-body {
+    background-color: var(--etiqa-bg);
+}
+
+.auth-shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(300px, 5fr) 6fr;
+}
+
+.auth-brand-panel {
+    background-color: var(--etiqa-dark);
+    color: #ffffff;
+    border-right: 4px solid var(--etiqa-yellow);
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.auth-brand {
+    color: #ffffff;
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin-bottom: 2.5rem;
+}
+
+.auth-brand:hover {
+    color: #ffffff;
+}
+
+.auth-brand span {
+    color: var(--etiqa-yellow);
+}
+
+.auth-brand-panel h1 {
+    font-size: 2.1rem;
+    font-weight: 800;
+    max-width: 16ch;
+    margin-bottom: 1rem;
+}
+
+.auth-brand-panel p {
+    color: #c9ced4;
+    max-width: 38ch;
+}
+
+.auth-feature-list {
+    margin-top: 1.5rem;
+}
+
+.auth-feature-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.4rem 0;
+    color: #e5e7eb;
+}
+
+.auth-feature-list i {
+    color: var(--etiqa-yellow);
+    font-size: 1.15rem;
+}
+
+.auth-form-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.5rem;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 480px;
+}
+
+.auth-card .etiqa-card-header {
+    font-size: 1.1rem;
+}
+
+.auth-switch {
+    text-align: center;
+    margin: 1.25rem 0 0;
+    color: #6c757d;
+}
+
+.auth-switch a {
+    color: #8a6500;
+    font-weight: 600;
+}
+
+/* ---------- Shared form details ---------- */
+.form-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus,
+.btn:focus-visible {
+    border-color: var(--etiqa-yellow);
+    box-shadow: 0 0 0 0.2rem rgba(253, 185, 19, 0.35);
+}
+
+.form-check-input:checked {
+    background-color: var(--etiqa-dark);
+    border-color: var(--etiqa-dark);
+}
+
+/* ---------- Page banner (profile and admin pages) ---------- */
+.user-banner {
+    background-color: var(--etiqa-dark);
+    color: #ffffff;
+    padding: 1.5rem;
+    border-bottom: 4px solid var(--etiqa-yellow);
+}
+
+.user-banner p {
+    color: #c9ced4;
+}
+
+.profile-avatar {
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+    border-radius: 50%;
+    background-color: var(--etiqa-yellow);
+    color: var(--etiqa-dark);
+    display: grid;
+    place-items: center;
+    font-size: 1.4rem;
+    font-weight: 800;
+}
+
+.wallet-box {
+    background-color: rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--etiqa-yellow);
+    border-radius: 12px;
+    padding: 0.85rem 1.25rem;
+}
+
+.wallet-box .wallet-label {
+    color: var(--etiqa-yellow);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.wallet-box .wallet-amount {
+    font-size: 1.6rem;
+    font-weight: 800;
+}
+
+/* ---------- Summary strip ---------- */
+.kpi-strip .kpi-cell {
+    padding: 0.9rem 1rem;
+    text-align: center;
+}
+
+.kpi-label {
+    display: block;
+    color: #6c757d;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.kpi-value {
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+/* ---------- Status and role pills ---------- */
+.status-pill,
+.role-pill {
+    display: inline-block;
+    padding: 0.35em 0.85em;
+    border-radius: 50rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-active {
+    background-color: #d1e7dd;
+    color: #0f5132;
+}
+
+.status-suspended {
+    background-color: #f8d7da;
+    color: #842029;
+}
+
+.role-pill {
+    background-color: #fff3cd;
+    color: #664d03;
+}
+
+.pending-pill {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.2em 0.6em;
+    border-radius: 50rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: #cff4fc;
+    color: #055160;
+}
+
+/* ---------- Admin tables ---------- */
+.user-table thead th {
+    font-size: 0.82rem;
+    letter-spacing: 0.4px;
+    color: #6c757d;
+    white-space: nowrap;
+}
+
+.role-select {
+    min-width: 11rem;
+}
+
+.action-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    justify-content: flex-end;
+}
+
+.action-group form {
+    margin: 0;
+}
+
+.permission-text {
+    color: #6c757d;
+}
+
+.filter-bar {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #e9ecef;
+}
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 900px) {
+    .auth-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-brand-panel {
+        border-right: none;
+        border-bottom: 4px solid var(--etiqa-yellow);
+        padding: 2rem 1.5rem;
+    }
+
+    .auth-brand-panel h1 {
+        font-size: 1.7rem;
+    }
+}

@@ -1,11 +1,153 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AdminAccountStatus</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Account Status', '/css/user.css')}"></head>
 <body>
-    
+
+<div class="app-wrapper">
+    <!-- Left Sidebar -->
+    <aside th:replace="~{fragments/layout :: sidebar('status')}"></aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <!-- Page banner and summary -->
+        <div class="etiqa-card mb-4">
+            <div class="user-banner">
+                <span class="badge bg-warning text-dark fw-bold mb-2">ETIQA eMONEY WEALTH &amp; PROTECTION</span>
+                <h3 class="fw-bold mb-1">Account Status and Credentials</h3>
+                <p class="small mb-0">
+                    Suspend or reactivate accounts, reset passwords and remove accounts that are no longer needed.
+                </p>
+            </div>
+            <div class="row g-0 bg-white border-top kpi-strip">
+                <div class="col-4 border-end kpi-cell">
+                    <span class="kpi-label">Total users</span>
+                    <span class="kpi-value" th:text="${totalUsers}">9</span>
+                </div>
+                <div class="col-4 border-end kpi-cell">
+                    <span class="kpi-label">Active</span>
+                    <span class="kpi-value text-success" th:text="${activeCount}">8</span>
+                </div>
+                <div class="col-4 kpi-cell">
+                    <span class="kpi-label">Suspended</span>
+                    <span class="kpi-value text-danger" th:text="${suspendedCount}">1</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Accounts -->
+        <div class="etiqa-card mb-4">
+            <div class="etiqa-card-header"><i class="bi bi-person-lock me-2 text-warning"></i>Accounts</div>
+
+            <form th:action="@{/admin/users/status}" method="get" class="filter-bar row g-2 align-items-center">
+                <div class="col-md-5">
+                    <label class="visually-hidden" for="q">Search users</label>
+                    <input class="form-control" type="search" id="q" name="q" th:value="${q}"
+                           placeholder="Search by name, email or user ID">
+                </div>
+                <div class="col-md-3">
+                    <label class="visually-hidden" for="status">Filter by status</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">All statuses</option>
+                        <option value="ACTIVE" th:selected="${status == 'ACTIVE'}">Active</option>
+                        <option value="SUSPENDED" th:selected="${status == 'SUSPENDED'}">Suspended</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-dark">Search</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/admin/users/status}">Clear</a>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 user-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Wallet (RM)</th>
+                            <th>Registered</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="u : ${users}">
+                            <td>
+                                <div class="fw-bold" th:text="${u.fullName}">Name</div>
+                                <small class="text-muted" th:text="${u.userId} + ' &bull; ' + ${u.email}">USR-001</small>
+                            </td>
+                            <td><span class="role-pill" th:text="${u.role.label}">Customer</span></td>
+                            <td>
+                                <span class="status-pill"
+                                      th:classappend="${u.active} ? 'status-active' : 'status-suspended'"
+                                      th:text="${u.status.label}">Active</span>
+                            </td>
+                            <td>
+                                <span th:text="${#numbers.formatDecimal(u.walletBalance, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                                <span class="pending-pill" th:if="${u.pendingPayout}">Payout pending</span>
+                            </td>
+                            <td th:text="${#temporals.format(u.registeredOn, 'dd MMM yyyy')}">12 Mar 2026</td>
+                            <td>
+                                <div class="action-group">
+                                    <form th:if="${u.active}"
+                                          th:action="@{/admin/users/status/{id}/suspend(id=${u.userId})}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-dark rounded-pill px-3">Suspend</button>
+                                    </form>
+                                    <form th:if="${u.suspended}"
+                                          th:action="@{/admin/users/status/{id}/reactivate(id=${u.userId})}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-success rounded-pill px-3">Reactivate</button>
+                                    </form>
+                                    <form th:action="@{/admin/users/status/{id}/reset-password(id=${u.userId})}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-dark rounded-pill px-3">Reset password</button>
+                                    </form>
+                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                                            data-bs-toggle="modal"
+                                            th:data-bs-target="${'#deleteModal-' + u.userId}">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(users)}">
+                            <td colspan="6" class="text-center py-4 text-muted">No users match your search.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-3 small text-muted border-top">
+                An account with a wallet balance or a pending payout cannot be deleted.
+            </div>
+        </div>
+
+        <!-- Delete confirmation (one per user) -->
+        <div class="modal fade" th:each="u : ${users}" th:id="${'deleteModal-' + u.userId}"
+             tabindex="-1" th:attr="aria-labelledby=${'deleteTitle-' + u.userId}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" th:id="${'deleteTitle-' + u.userId}">Delete this account?</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-1">
+                            You are about to delete the account of <strong th:text="${u.fullName}">Name</strong>
+                            (<span th:text="${u.email}">email</span>).
+                        </p>
+                        <p class="mb-0 text-muted small">This cannot be undone. If you only want to stop access for now, suspend the account instead.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <form th:action="@{/admin/users/status/{id}/delete(id=${u.userId})}" method="post" class="m-0">
+                            <button type="submit" class="btn btn-danger">Delete account</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </main>
+</div>
+
 </body>
 </html>
