@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width" , initial-scale="1.0" />
+    <title>eTiqa+ eMoney | Payout and Reconciliation | Financial Officer</title>
+    <link rel="stylesheet" href="../../static/css/reconcile.css" th:href="@{/css/reconcile.css}" />
+</head>
+
+<body>
+    <header>
+        <div>
+            eTiqa+ | eMoney Wallet | Financial Officer
+        </div>
+        <div>
+            Welcome !
+        </div>
+    </header>
+</body>
+
+<main>
+    <section>
+        <div>
+            <h3>Payment Review</h3>
+        </div>
+
+        <div>
+            <form>
+                <input type="hidden" name="status" th:value="$currentStatus != null ? currentStatus : 'PENDING'" />
+                <input type="text" name="keyword" th:value="${keyword}" placeholder="Search Payout Reference" />
+                <button type="submit">Search</button>
+            </form>
+
+            <div>
+                <a th:href="@{/officer/payouts(status='PENDING')}"
+                    th:classappend="${currentStatus == 'PENDING' or currentStatus ==s null} ? 'active'">PENDING</a>
+                <a th:href="@{/officer/payouts(status='APPROVED', keyword=${keyword})}"
+                    th:classappend="${currentStatus == 'APPROVED'} ? 'active'">APPROVED</a>
+                <a th:href="@{/officer/payouts(status='ALL')}"
+                    th:classappend="${currentStatus == 'ALL'} ? 'active'">ALL</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+</html>
