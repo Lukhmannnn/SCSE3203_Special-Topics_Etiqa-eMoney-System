@@ -42,9 +42,9 @@
                     th:classappend="${currentStatus == 'ALL' or currentStatus == null} ? 'active'">All
                 </a>
                 <a th:href="@{/emoney/payouts(status='PENDING')}"
-                    th:classappend="${currentStatus == 'PENDING'} ? 'active'"?>Pending
+                    th:classappend="${currentStatus == 'PENDING'} ? 'active'">Pending
                 </a>
-                <a th:href="@{/emoney/payouts(status=='APPROVED')}"
+                <a th:href="@{/emoney/payouts(status='APPROVED')}"
                     th:classappend="${currentStatus == 'APPROVED'} ? 'active'">Approved</a>"
             </div>
 
@@ -147,13 +147,13 @@
         </div>
         <div>
             <label for="withdrawAmount">
-                Withdrawal Amount (Max: RM <span th:texts="${#numbers.formatDecimal(walletBalance, 1, 2)}">2000</span>)
+                Withdrawal Amount (Max: RM <span th:text="${#numbers.formatDecimal(walletBalance, 1, 2)}">2000</span>)
             </label>
             <input type="number" id="withdrawAmount" name="amount" step="0.01" min="10"
                     th:max="${walletBalance}" required/>
         </div>
         <div>
-            <button type="button" onlick="document.getElementById('withdrawalModal').close()">Cancel</button>
+            <button type="button" onclick="document.getElementById('withdrawalModal').close()">Cancel</button>
             <button type="submit">Confirm Withdrawal</button>
         </div>
     </form>
