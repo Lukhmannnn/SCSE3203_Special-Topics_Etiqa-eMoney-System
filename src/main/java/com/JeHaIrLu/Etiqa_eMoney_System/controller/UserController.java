@@ -69,7 +69,7 @@ public class UserController {
         try {
             User user = userService.login(email);
             redirectAttributes.addFlashAttribute("successMsg", "Welcome back, " + user.getFullName() + ".");
-            return "redirect:/profile";
+            return "redirect:/";
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("errorMsg", e.getMessage());
             redirectAttributes.addFlashAttribute("draftEmail", email);
