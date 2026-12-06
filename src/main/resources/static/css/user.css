@@ -262,3 +262,68 @@
         font-size: 1.7rem;
     }
 }
+
+/* ---------- Manage roles: click a user to open the details pop-up ---------- */
+.user-link {
+    all: unset;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    color: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.user-link:hover .user-link-name {
+    text-decoration: underline;
+}
+
+.user-link:focus-visible {
+    outline: 2px solid var(--etiqa-yellow);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.modal-avatar {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    font-size: 1.1rem;
+}
+
+.detail-list dt {
+    color: #6c757d;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.detail-list dd {
+    margin-bottom: 0.75rem;
+}
+
+.modal-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.modal-actions form {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.modal-actions .btn {
+    white-space: nowrap;
+}
+
+.delete-confirm {
+    background-color: #fff5f5;
+    border: 1px solid #f5c2c7;
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    margin-top: 0.5rem;
+}

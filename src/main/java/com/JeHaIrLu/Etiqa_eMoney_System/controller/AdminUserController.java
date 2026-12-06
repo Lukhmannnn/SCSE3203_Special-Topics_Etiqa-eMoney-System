@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** User Management, administrator side: role-based access (UC_UM_02) and account status (UC_UM_03). */
+/** User Management, administrator side: roles (UC_UM_02) and account status / credentials (UC_UM_03) on one page. */
 @Controller
 @RequestMapping("/admin/users")
 public class AdminUserController {
@@ -24,17 +24,21 @@ public class AdminUserController {
         this.userService = userService;
     }
 
-    // ---------- Assign role-based access control ----------
+    // ---------- Manage roles and accounts (one page) ----------
 
     @GetMapping("/roles")
-    public String rolesPage(@RequestParam(value = "q", required = false) String q, Model model) {
-        model.addAttribute("users", userService.search(q, null));
+    public String rolesPage(@RequestParam(value = "q", required = false) String q,
+                            @RequestParam(value = "status", required = false) String status,
+                            Model model) {
+        model.addAttribute("users", userService.search(q, status));
         model.addAttribute("roles", UserRole.values());
         model.addAttribute("q", q);
+        model.addAttribute("status", status);
         model.addAttribute("totalUsers", userService.getAllUsers().size());
         model.addAttribute("customerCount", userService.countByRole(UserRole.CUSTOMER));
         model.addAttribute("staffCount", userService.countStaff());
-        model.addAttribute("adminCount", userService.countByRole(UserRole.ADMINISTRATOR));
+        model.addAttribute("activeCount", userService.countByStatus(UserStatus.ACTIVE));
+        model.addAttribute("suspendedCount", userService.countByStatus(UserStatus.SUSPENDED));
         return "officer/AdminRoles";
     }
 
@@ -52,22 +56,7 @@ public class AdminUserController {
         return "redirect:/admin/users/roles";
     }
 
-    // ---------- Account status and credentials ----------
-
-    @GetMapping("/status")
-    public String statusPage(@RequestParam(value = "q", required = false) String q,
-                             @RequestParam(value = "status", required = false) String status,
-                             Model model) {
-        model.addAttribute("users", userService.search(q, status));
-        model.addAttribute("q", q);
-        model.addAttribute("status", status);
-        model.addAttribute("totalUsers", userService.getAllUsers().size());
-        model.addAttribute("activeCount", userService.countByStatus(UserStatus.ACTIVE));
-        model.addAttribute("suspendedCount", userService.countByStatus(UserStatus.SUSPENDED));
-        return "officer/AdminAccountStatus";
-    }
-
-    @PostMapping("/status/{userId}/suspend")
+    @PostMapping("/roles/{userId}/suspend")
     public String suspend(@PathVariable("userId") String userId, RedirectAttributes redirectAttributes) {
         try {
             User user = userService.suspend(userId);
@@ -75,10 +64,10 @@ public class AdminUserController {
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("errorMsg", e.getMessage());
         }
-        return "redirect:/admin/users/status";
+        return "redirect:/admin/users/roles";
     }
 
-    @PostMapping("/status/{userId}/reactivate")
+    @PostMapping("/roles/{userId}/reactivate")
     public String reactivate(@PathVariable("userId") String userId, RedirectAttributes redirectAttributes) {
         try {
             User user = userService.reactivate(userId);
@@ -86,10 +75,10 @@ public class AdminUserController {
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("errorMsg", e.getMessage());
         }
-        return "redirect:/admin/users/status";
+        return "redirect:/admin/users/roles";
     }
 
-    @PostMapping("/status/{userId}/reset-password")
+    @PostMapping("/roles/{userId}/reset-password")
     public String resetPassword(@PathVariable("userId") String userId, RedirectAttributes redirectAttributes) {
         try {
             User user = userService.resetCredentials(userId);
@@ -98,10 +87,10 @@ public class AdminUserController {
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("errorMsg", e.getMessage());
         }
-        return "redirect:/admin/users/status";
+        return "redirect:/admin/users/roles";
     }
 
-    @PostMapping("/status/{userId}/delete")
+    @PostMapping("/roles/{userId}/delete")
     public String delete(@PathVariable("userId") String userId, RedirectAttributes redirectAttributes) {
         try {
             User user = userService.delete(userId);
@@ -109,6 +98,6 @@ public class AdminUserController {
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("errorMsg", e.getMessage());
         }
-        return "redirect:/admin/users/status";
+        return "redirect:/admin/users/roles";
     }
 }
