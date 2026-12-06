@@ -136,12 +136,27 @@
                th:href="@{/payment/officer}">
                 <i class="bi bi-shield-check me-2"></i> Claim Officer Portal
             </a>
+
+            <a class="sidebar-link"
+               th:classappend="${activeTab == 'roles'} ? 'active' : ''"
+               th:href="@{/admin/users/roles}">
+                <i class="bi bi-person-gear me-2"></i> Manage Roles
+            </a>
+
+            <a class="sidebar-link"
+               th:classappend="${activeTab == 'status'} ? 'active' : ''"
+               th:href="@{/admin/users/status}">
+                <i class="bi bi-person-lock me-2"></i> Account Status
+            </a>
         </nav>
     </div>
 
     <div class="p-3 border-top border-secondary border-opacity-25 small text-secondary">
         <div class="text-white fw-semibold">Policyholder Account</div>
         <div>SCSE3203 &bull; Etiqa eMoney</div>
+        <a th:href="@{/login}" class="d-inline-block mt-2 text-warning text-decoration-none fw-semibold">
+            <i class="bi bi-box-arrow-right me-1"></i> Log out
+        </a>
     </div>
 </aside>
 

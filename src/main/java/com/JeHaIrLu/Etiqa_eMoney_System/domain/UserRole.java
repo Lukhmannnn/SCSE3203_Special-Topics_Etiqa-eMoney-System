@@ -5,8 +5,8 @@ public enum UserRole {
     CUSTOMER("Customer", "Own wallet, withdrawals, payout tracking, reinvestment and profile"),
     CLAIMS_OFFICER("Claims Officer", "Claim records, payout approvals and claim analysis"),
     FINANCE_OFFICER("Finance Officer", "Payout adjustment, reconciliation and reinvestment analysis"),
-    ADMINISTRATOR("Administrator", "User roles, account status, claims and the audit log"),
-    MANAGEMENT("Management", "Claim report, statistics and trends");
+    RISK_OFFICER("Risk Officer", "Transaction monitoring, fraud cases and compliance reports"),
+    ADMINISTRATOR("Administrator", "User roles, account status, claims and the audit log");
 
 
 
