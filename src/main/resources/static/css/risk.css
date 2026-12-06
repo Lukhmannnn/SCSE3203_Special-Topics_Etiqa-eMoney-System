@@ -1,0 +1,152 @@
+/* =====================================================
+   Risk and Fraud Detection Analysis module.
+   Loaded through the head fragment:
+   head('Title', '/css/risk.css')
+   Banner, summary strip, filter bar, tables and pills
+   are shared with the User Management module (user.css).
+   ===================================================== */
+@import url("user.css");
+
+/* ---------- Decision pills (allow / OTP / hold) ---------- */
+.risk-pill {
+    display: inline-block;
+    padding: 0.35em 0.85em;
+    border-radius: 50rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.risk-allow {
+    background-color: #d1e7dd;
+    color: #0f5132;
+}
+
+.risk-otp {
+    background-color: #fff3cd;
+    color: #664d03;
+}
+
+.risk-hold {
+    background-color: #f8d7da;
+    color: #842029;
+}
+
+/* Case and account state pills */
+.case-open {
+    background-color: #fff3cd;
+    color: #664d03;
+}
+
+.case-frozen {
+    background-color: #f8d7da;
+    color: #842029;
+}
+
+.case-released {
+    background-color: #d1e7dd;
+    color: #0f5132;
+}
+
+/* ---------- Risk score ---------- */
+.score-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    white-space: nowrap;
+}
+
+.risk-meter {
+    width: 84px;
+    height: 12px;
+}
+
+.score-number {
+    font-weight: 700;
+    min-width: 2ch;
+}
+
+.score-large {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+/* ---------- Factors and timelines ---------- */
+.factor-list {
+    margin: 0;
+    padding-left: 1.1rem;
+    font-size: 0.85rem;
+    color: #495057;
+}
+
+.case-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1.1rem;
+    border-left: 2px solid #dee2e6;
+}
+
+.case-timeline li {
+    position: relative;
+    padding: 0 0 1rem 1rem;
+}
+
+.case-timeline li::before {
+    content: "";
+    position: absolute;
+    left: -1.62rem;
+    top: 0.4rem;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background-color: var(--etiqa-yellow);
+    border: 2px solid var(--etiqa-dark);
+}
+
+.case-timeline small {
+    display: block;
+    color: #6c757d;
+}
+
+.plain-list {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+/* ---------- Report ---------- */
+.report-meta {
+    padding: 0.85rem 1.25rem;
+    background-color: #fff8e1;
+    border-bottom: 1px solid #f1e3b0;
+    font-size: 0.9rem;
+}
+
+.report-figure {
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.report-label {
+    color: #6c757d;
+    font-size: 0.85rem;
+}
+
+.report-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.report-toolbar form {
+    margin: 0;
+}
+
+.report-toolbar .period-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem;
+}

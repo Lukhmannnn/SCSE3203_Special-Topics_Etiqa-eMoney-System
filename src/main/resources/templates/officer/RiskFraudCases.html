@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Fraud Cases', '/css/risk.css')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <!-- Left Sidebar -->
+    <aside th:replace="~{fragments/layout :: sidebar('risk-monitor')}"></aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <a class="btn btn-sm btn-outline-secondary mb-3" th:href="@{/risk/monitoring}"><i class="bi bi-arrow-left me-1"></i>Back</a>
+
+        <!-- Page banner and summary -->
+        <div class="etiqa-card mb-4">
+            <div class="user-banner">
+                <span class="badge bg-warning text-dark fw-bold mb-2">RISK &amp; FRAUD DETECTION</span>
+                <h3 class="fw-bold mb-1">Suspicious Activity Cases</h3>
+                <p class="small mb-0">
+                    Accounts with repeated failed logins or access from high-risk locations are isolated and
+                    appear here for review. Freeze the account or release it.
+                </p>
+            </div>
+            <div class="row g-0 bg-white border-top kpi-strip">
+                <div class="col-6 col-md-3 border-end kpi-cell">
+                    <span class="kpi-label">Open (isolated)</span>
+                    <span class="kpi-value text-warning" th:text="${openCount}">2</span>
+                </div>
+                <div class="col-6 col-md-3 border-end kpi-cell">
+                    <span class="kpi-label">Frozen</span>
+                    <span class="kpi-value text-danger" th:text="${frozenCount}">1</span>
+                </div>
+                <div class="col-6 col-md-3 border-end kpi-cell">
+                    <span class="kpi-label">Released</span>
+                    <span class="kpi-value text-success" th:text="${releasedCount}">1</span>
+                </div>
+                <div class="col-6 col-md-3 kpi-cell">
+                    <span class="kpi-label">All cases</span>
+                    <span class="kpi-value" th:text="${totalCases}">4</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Case list -->
+            <div class="col-xl-8">
+                <div class="etiqa-card">
+                    <div class="etiqa-card-header"><i class="bi bi-folder2-open me-2 text-warning"></i>Case files</div>
+
+                    <form th:action="@{/risk/cases}" method="get" class="filter-bar row g-2 align-items-center">
+                        <div class="col-md-5">
+                            <label class="visually-hidden" for="status">Filter by status</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="">All cases</option>
+                                <option value="OPEN" th:selected="${status == 'OPEN'}">Open</option>
+                                <option value="FROZEN" th:selected="${status == 'FROZEN'}">Frozen</option>
+                                <option value="RELEASED" th:selected="${status == 'RELEASED'}">Released</option>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-dark">Filter</button>
+                            <a class="btn btn-outline-secondary" th:href="@{/risk/cases}">Clear</a>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 user-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Case</th>
+                                    <th>Customer</th>
+                                    <th>What triggered it</th>
+                                    <th>Score</th>
+                                    <th>Account</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="c : ${cases}">
+                                    <td>
+                                        <a class="fw-bold" th:href="@{/risk/cases/{id}(id=${c.caseId})}" th:text="${c.caseId}">CASE-0001</a>
+                                        <div class="small text-muted"
+                                             th:text="${#temporals.format(c.openedAt, 'dd MMM yyyy, HH:mm')}">04 Dec 2026</div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold" th:text="${c.customerName}">Name</div>
+                                        <small class="text-muted" th:text="${c.incidentType}">Incident</small>
+                                    </td>
+                                    <td th:text="${c.trigger}">Trigger</td>
+                                    <td class="fw-bold" th:text="${c.riskScore}">88</td>
+                                    <td>
+                                        <span class="risk-pill"
+                                              th:classappend="${c.status.name() == 'OPEN'} ? 'case-open' : (${c.status.name() == 'FROZEN'} ? 'case-frozen' : 'case-released')"
+                                              th:text="${c.status.accountState}">Isolated</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <a class="btn btn-sm rounded-pill px-3"
+                                           th:classappend="${c.open} ? 'btn-etiqa' : 'btn-outline-dark'"
+                                           th:href="@{/risk/cases/{id}(id=${c.caseId})}"
+                                           th:text="${c.open} ? 'Review' : 'View'">Review</a>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(cases)}">
+                                    <td colspan="6" class="text-center py-4 text-muted">No cases match your filter.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Demo trigger -->
+            <div class="col-xl-4">
+                <div class="etiqa-card">
+                    <div class="etiqa-card-header"><i class="bi bi-shield-exclamation me-2 text-warning"></i>Report suspicious access</div>
+                    <form th:action="@{/risk/cases/check-access}" method="post" class="p-4">
+                        <p class="small text-muted">
+                            Phase 1 demo: the engine isolates an account at
+                            <strong th:text="${failedLoginLimit}">5</strong> failed logins in 10 minutes, or on any
+                            access from a high-risk location.
+                        </p>
+                        <div class="mb-3">
+                            <label class="form-label" for="customerId">Customer</label>
+                            <select class="form-select" id="customerId" name="customerId" required>
+                                <option th:each="c : ${customers}" th:value="${c.userId}" th:text="${c.fullName}">Name</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="failedAttempts">Failed logins in 10 minutes</label>
+                            <input class="form-control" type="number" id="failedAttempts" name="failedAttempts"
+                                   min="0" max="50" value="6" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="location">Access location</label>
+                            <select class="form-select" id="location" name="location">
+                                <option value="USUAL">Usual location</option>
+                                <option value="NEW">New location</option>
+                                <option value="HIGH_RISK">High-risk location</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-dark px-4">Check activity</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </main>
+</div>
+
+</body>
+</html>

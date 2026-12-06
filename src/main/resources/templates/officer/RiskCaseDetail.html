@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Fraud Case', '/css/risk.css')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <!-- Left Sidebar -->
+    <aside th:replace="~{fragments/layout :: sidebar('risk-monitor')}"></aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <a class="btn btn-sm btn-outline-secondary mb-3" th:href="@{/risk/cases}"><i class="bi bi-arrow-left me-1"></i>All cases</a>
+
+        <!-- Case banner -->
+        <div class="etiqa-card mb-4">
+            <div class="user-banner d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div>
+                    <span class="badge bg-warning text-dark fw-bold mb-2" th:text="${fraudCase.caseId}">CASE-0001</span>
+                    <h3 class="fw-bold mb-1" th:text="${fraudCase.customerName}">Customer</h3>
+                    <p class="small mb-0" th:text="${fraudCase.email} + ' &bull; ' + ${fraudCase.incidentType}">email</p>
+                </div>
+                <div class="text-md-end">
+                    <div class="small text-uppercase mb-1">Account state</div>
+                    <span class="risk-pill"
+                          th:classappend="${fraudCase.status.name() == 'OPEN'} ? 'case-open' : (${fraudCase.status.name() == 'FROZEN'} ? 'case-frozen' : 'case-released')"
+                          th:text="${fraudCase.status.accountState}">Isolated</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <!-- Summary -->
+                <div class="etiqa-card mb-4">
+                    <div class="etiqa-card-header"><i class="bi bi-file-earmark-text me-2 text-warning"></i>Case summary</div>
+                    <div class="p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="report-label">What triggered it</div>
+                                <div class="fw-semibold" th:text="${fraudCase.trigger}">Trigger</div>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <div class="report-label">Risk score</div>
+                                <div class="score-large" th:text="${fraudCase.riskScore}">88</div>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <div class="report-label">Failed logins</div>
+                                <div class="score-large" th:text="${fraudCase.failedAttempts}">6</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="report-label">Case opened</div>
+                                <div class="fw-semibold" th:text="${#temporals.format(fraudCase.openedAt, 'dd MMM yyyy, HH:mm')}">04 Dec 2026</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="report-label">Case status</div>
+                                <span class="fw-semibold" th:text="${fraudCase.status.label}">Open</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline -->
+                <div class="etiqa-card mb-4">
+                    <div class="etiqa-card-header"><i class="bi bi-clock-history me-2 text-warning"></i>What happened</div>
+                    <div class="p-4">
+                        <ul class="case-timeline">
+                            <li th:each="e : ${fraudCase.events}">
+                                <span th:text="${e.description}">Event</span>
+                                <small th:text="${#temporals.format(e.time, 'dd MMM yyyy, HH:mm')}">04 Dec 2026</small>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Access details -->
+                <div class="etiqa-card mb-4">
+                    <div class="etiqa-card-header"><i class="bi bi-geo-alt me-2 text-warning"></i>Locations and devices</div>
+                    <div class="p-4 row g-4">
+                        <div class="col-md-6">
+                            <div class="report-label mb-1">Locations seen</div>
+                            <ul class="plain-list">
+                                <li th:each="l : ${fraudCase.locations}" th:text="${l}">Location</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="report-label mb-1">Devices seen</div>
+                            <ul class="plain-list">
+                                <li th:each="d : ${fraudCase.devices}" th:text="${d}">Device</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent transactions -->
+                <div class="etiqa-card">
+                    <div class="etiqa-card-header"><i class="bi bi-receipt me-2 text-warning"></i>Recent transactions</div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0 user-table">
+                            <thead class="table-light">
+                                <tr><th>Transaction</th><th>Amount (RM)</th><th>Score</th><th>Decision</th><th>Outcome</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="t : ${transactions}">
+                                    <td>
+                                        <div class="fw-bold" th:text="${t.txnRef}">TXN-1001</div>
+                                        <small class="text-muted"
+                                               th:text="${t.type} + ' &bull; ' + ${#temporals.format(t.occurredAt, 'dd MMM, HH:mm')}">Withdrawal</small>
+                                    </td>
+                                    <td th:text="${#numbers.formatDecimal(t.amount, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                                    <td class="fw-bold" th:text="${t.riskScore}">12</td>
+                                    <td><span class="risk-pill" th:classappend="${'risk-' + t.decision.code}" th:text="${t.decision.label}">Allowed</span></td>
+                                    <td th:text="${t.outcome}">Processed</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(transactions)}">
+                                    <td colspan="5" class="text-center py-4 text-muted">No recent transactions for this customer.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Decision -->
+            <div class="col-lg-4">
+                <div class="etiqa-card" th:if="${fraudCase.open}">
+                    <div class="etiqa-card-header"><i class="bi bi-hammer me-2 text-warning"></i>Your decision</div>
+                    <form th:action="@{/risk/cases/{id}/decision(id=${fraudCase.caseId})}" method="post" class="p-4">
+                        <p class="small text-muted">
+                            The account is isolated now: the customer cannot log in or withdraw. Freeze it to keep it blocked,
+                            or release it to restore access.
+                        </p>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="decision" id="decisionFreeze" value="FREEZE" required>
+                            <label class="form-check-label" for="decisionFreeze">Freeze the account</label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="decision" id="decisionRelease" value="RELEASE">
+                            <label class="form-check-label" for="decisionRelease">Release the account and notify the customer</label>
+                        </div>
+                        <label class="form-label" for="remark">Remark</label>
+                        <textarea class="form-control mb-3" id="remark" name="remark" rows="4"
+                                  placeholder="What did you check, and why this decision?" required></textarea>
+                        <button type="submit" class="btn btn-etiqa px-4">Save decision</button>
+                    </form>
+                </div>
+
+                <div class="etiqa-card" th:unless="${fraudCase.open}">
+                    <div class="etiqa-card-header"><i class="bi bi-check2-circle me-2 text-warning"></i>Decision recorded</div>
+                    <div class="p-4">
+                        <div class="report-label">Decision</div>
+                        <div class="fw-semibold mb-3" th:text="${fraudCase.status.label}">Frozen</div>
+                        <div class="report-label">Decided by</div>
+                        <div class="fw-semibold mb-3"
+                             th:text="${fraudCase.resolvedBy} + ', ' + ${#temporals.format(fraudCase.resolvedAt, 'dd MMM yyyy, HH:mm')}">Daniel Tan</div>
+                        <div class="report-label">Remark</div>
+                        <div th:text="${fraudCase.remark}">Remark</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </main>
+</div>
+
+</body>
+</html>

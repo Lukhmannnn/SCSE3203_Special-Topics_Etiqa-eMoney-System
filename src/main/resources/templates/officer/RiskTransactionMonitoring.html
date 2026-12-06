@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Transaction Monitoring', '/css/risk.css')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <!-- Left Sidebar -->
+    <aside th:replace="~{fragments/layout :: sidebar('risk-monitor')}"></aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <!-- Page banner and summary -->
+        <div class="etiqa-card mb-4">
+            <div class="user-banner d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div>
+                    <span class="badge bg-warning text-dark fw-bold mb-2">RISK &amp; FRAUD DETECTION</span>
+                    <h3 class="fw-bold mb-1">Real-Time Transaction Monitoring</h3>
+                    <p class="small mb-0">
+                        Every payout, withdrawal and reinvestment is scored against the customer's normal behaviour.
+                        Unusual ones need an OTP or are held for review.
+                    </p>
+                </div>
+                <a class="btn btn-etiqa px-4 text-nowrap" th:href="@{/risk/cases}">
+                    <i class="bi bi-shield-exclamation me-1"></i> Fraud cases
+                </a>
+            </div>
+            <div class="row g-0 bg-white border-top kpi-strip">
+                <div class="col-6 col-md-3 border-end kpi-cell">
+                    <span class="kpi-label">Screened</span>
+                    <span class="kpi-value" th:text="${screened}">8</span>
+                </div>
+                <div class="col-6 col-md-3 border-end kpi-cell">
+                    <span class="kpi-label">Allowed</span>
+                    <span class="kpi-value text-success" th:text="${allowedCount}">5</span>
+                </div>
+                <div class="col-6 col-md-3 border-end kpi-cell">
+                    <span class="kpi-label">OTP required</span>
+                    <span class="kpi-value text-warning" th:text="${otpCount}">1</span>
+                </div>
+                <div class="col-6 col-md-3 kpi-cell">
+                    <span class="kpi-label">On temporary hold</span>
+                    <span class="kpi-value text-danger" th:text="${holdCount}">2</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Scored transactions -->
+            <div class="col-xl-8">
+                <div class="etiqa-card">
+                    <div class="etiqa-card-header"><i class="bi bi-activity me-2 text-warning"></i>Scored transactions</div>
+
+                    <form th:action="@{/risk/monitoring}" method="get" class="filter-bar row g-2 align-items-center">
+                        <div class="col-md-5">
+                            <label class="visually-hidden" for="q">Search transactions</label>
+                            <input class="form-control" type="search" id="q" name="q" th:value="${q}"
+                                   placeholder="Search by reference or customer">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="visually-hidden" for="decision">Filter by decision</label>
+                            <select class="form-select" id="decision" name="decision">
+                                <option value="">All decisions</option>
+                                <option value="ALLOW" th:selected="${decision == 'ALLOW'}">Allowed</option>
+                                <option value="STEP_UP_OTP" th:selected="${decision == 'STEP_UP_OTP'}">OTP required</option>
+                                <option value="HOLD" th:selected="${decision == 'HOLD'}">Temporary hold</option>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-dark">Filter</button>
+                            <a class="btn btn-outline-secondary" th:href="@{/risk/monitoring}">Clear</a>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 user-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Transaction</th>
+                                    <th>Customer</th>
+                                    <th>Amount (RM)</th>
+                                    <th>Risk score</th>
+                                    <th>Decision</th>
+                                    <th>Why</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="a : ${assessments}">
+                                    <td>
+                                        <div class="fw-bold" th:text="${a.txnRef}">TXN-1001</div>
+                                        <small class="text-muted"
+                                               th:text="${a.type} + ' &bull; ' + ${#temporals.format(a.occurredAt, 'dd MMM, HH:mm')}">Withdrawal</small>
+                                    </td>
+                                    <td th:text="${a.customerName}">Name</td>
+                                    <td th:text="${#numbers.formatDecimal(a.amount, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                                    <td>
+                                        <div class="score-cell">
+                                            <meter class="risk-meter" min="0" max="100" optimum="0"
+                                                   th:attr="low=${otpThreshold - 0.5}, high=${holdThreshold - 0.5}"
+                                                   th:value="${a.riskScore}"
+                                                   th:title="${'Risk score ' + a.riskScore + ' out of 100'}"></meter>
+                                            <span class="score-number" th:text="${a.riskScore}">12</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="risk-pill" th:classappend="${'risk-' + a.decision.code}"
+                                              th:text="${a.decision.label}">Allowed</span>
+                                        <div class="small text-muted mt-1" th:text="${a.outcome}">Processed</div>
+                                    </td>
+                                    <td>
+                                        <ul class="factor-list">
+                                            <li th:each="f : ${a.factors}" th:text="${f}">Factor</li>
+                                        </ul>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(assessments)}">
+                                    <td colspan="6" class="text-center py-4 text-muted">No transactions match your filter.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Side tools -->
+            <div class="col-xl-4">
+                <!-- Score bands -->
+                <div class="etiqa-card mb-4">
+                    <div class="etiqa-card-header"><i class="bi bi-sliders me-2 text-warning"></i>Risk score bands</div>
+                    <form th:action="@{/risk/monitoring/thresholds}" method="post" class="p-4">
+                        <p class="small text-muted">
+                            Scores below <strong th:text="${otpThreshold}">40</strong> are allowed.
+                            <strong th:text="${otpThreshold}">40</strong> to
+                            <strong th:text="${holdThreshold - 1}">69</strong> need an OTP.
+                            <strong th:text="${holdThreshold}">70</strong> and above are put on temporary hold.
+                        </p>
+                        <div class="mb-3">
+                            <label class="form-label" for="otpThreshold">OTP needed from score</label>
+                            <input class="form-control" type="number" id="otpThreshold" name="otpThreshold"
+                                   min="1" max="99" th:value="${otpThreshold}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="holdThreshold">Hold from score</label>
+                            <input class="form-control" type="number" id="holdThreshold" name="holdThreshold"
+                                   min="2" max="100" th:value="${holdThreshold}" required>
+                        </div>
+                        <button type="submit" class="btn btn-etiqa px-4">Save bands</button>
+                    </form>
+                </div>
+
+                <!-- Demo scoring -->
+                <div class="etiqa-card">
+                    <div class="etiqa-card-header"><i class="bi bi-lightning-charge me-2 text-warning"></i>Try the scoring</div>
+                    <form th:action="@{/risk/monitoring/score}" method="post" class="p-4">
+                        <p class="small text-muted">
+                            Phase 1 demo: score a made-up transaction. The engine's decision appears as an alert at the top of this page.
+                        </p>
+                        <div class="mb-3">
+                            <label class="form-label" for="customerId">Customer</label>
+                            <select class="form-select" id="customerId" name="customerId" required>
+                                <option th:each="c : ${customers}" th:value="${c.userId}" th:text="${c.fullName}">Name</option>
+                            </select>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label class="form-label" for="type">Type</label>
+                                <select class="form-select" id="type" name="type">
+                                    <option>Withdrawal</option>
+                                    <option>Payout</option>
+                                    <option>Reinvestment</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label" for="amount">Amount (RM)</label>
+                                <input class="form-control" type="number" id="amount" name="amount"
+                                       min="1" step="0.01" value="300" required>
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label class="form-label" for="transactionsLastHour">Transactions in the last hour</label>
+                                <input class="form-control" type="number" id="transactionsLastHour"
+                                       name="transactionsLastHour" min="1" max="20" value="1" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label" for="devicesUsed">Devices used</label>
+                                <input class="form-control" type="number" id="devicesUsed" name="devicesUsed"
+                                       min="1" max="5" value="1" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="location">Login location</label>
+                            <select class="form-select" id="location" name="location">
+                                <option value="USUAL">Usual location</option>
+                                <option value="NEW">New location</option>
+                                <option value="HIGH_RISK">High-risk location</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-dark px-4">Score this transaction</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </main>
+</div>
+
+</body>
+</html>

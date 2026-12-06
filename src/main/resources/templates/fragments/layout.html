@@ -142,6 +142,18 @@
                th:href="@{/admin/users/roles}">
                 <i class="bi bi-person-gear me-2"></i> Manage Roles
             </a>
+
+            <a class="sidebar-link"
+               th:classappend="${activeTab == 'risk-monitor'} ? 'active' : ''"
+               th:href="@{/risk/monitoring}">
+                <i class="bi bi-activity me-2"></i> Transaction Monitoring
+            </a>
+
+            <a class="sidebar-link"
+               th:classappend="${activeTab == 'risk-audit'} ? 'active' : ''"
+               th:href="@{/risk/audit-trail}">
+                <i class="bi bi-journal-text me-2"></i> Audit Trail
+            </a>
         </nav>
     </div>
 
