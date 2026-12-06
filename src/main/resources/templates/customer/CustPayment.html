@@ -5,8 +5,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>eTiqa+ eMoney | Payout & Withdrawal | Customer</title>
-    <link rel="stylesheet" href="../../static/css/payout.css" th:href="@{/css/payout.css}"/>
+    <link rel="stylesheet" href="../../static/css/payout.css" th:href="@{/css/payout.css}" />
 </head>
+
 <body>
     <header>
         <div>
@@ -25,12 +26,12 @@
                 <h1 th:text="'RM ' + ${#numbers.formatDecimal(walletBalance, 1,'COMMA', 2, 'POINT')}">RM 2000.00</h1>
             </div>
             <div>
-                <button type="button" onclick="document.getElementById('payoutModal').showModal()">
+                <a th:href="@{/emoney/payouts/request}" class="btn-request">
                     + Request Claim Payout
-                </button>
-                <button type="button" onclick="document.getElementById('withdrawalModal').showModal()">
+                </a>
+                <a class="btn-request">
                     Withdraw Funds
-                </button>
+                </a>
             </div>
         </section>
         <section>
@@ -79,8 +80,7 @@
                                 -350
                             </td>
                             <td>
-                                <span th:classappend="'badge-' + ${tx.status}"
-                                        th:text="${tx.status}">
+                                <span th:classappend="'badge-' + ${tx.status}" th:text="${tx.status}">
                                     PENDING
                                 </span>
                             </td>
@@ -90,11 +90,10 @@
                                 </a>
 
                                 <form th:if="${tx.status == 'PENDING'}"
-                                        th:action="@{/emoney/payout/{id}/cancel(id=${tx.id})}"
-                                        method="post"
-                                        onsubmit="return confirm('Cancel this pending request?');">
-                                        <button type="submit">Cancel</button>
-                                    </form>
+                                    th:action="@{/emoney/payout/{id}/cancel(id=${tx.id})}" method="post"
+                                    onsubmit="return confirm('Cancel this pending request?');">
+                                    <button type="submit">Cancel</button>
+                                </form>
                             </td>
                         </tr>
                     </tbody>
@@ -103,61 +102,60 @@
         </section>
 
     </main>
-<dialog id="payoutModal">
-    <div>
-        <h4>Request Claim Payout</h4>
-        <button type="button" onclick="document.getElementById('payoutModal').close()">&times;</button>
-    </div>
-    <form th:action="@{/emoney/payouts/request}" method="post">
+    <dialog id="payoutModal">
         <div>
-            <label for="claimId">Approved Claim References</label>
-            <select id="claimId" name="claimId" required>
-                <option th:each="claim : ${approvedClaims}"
-                        th:value="${claim.id}"
+            <h4>Request Claim Payout</h4>
+            <button type="button" onclick="document.getElementById('payoutModal').close()">&times;</button>
+        </div>
+        <form th:action="@{/emoney/payouts/request}" method="post">
+            <div>
+                <label for="claimId">Approved Claim References</label>
+                <select id="claimId" name="claimId" required>
+                    <option th:each="claim : ${approvedClaims}" th:value="${claim.id}"
                         th:text="${claim.claimNumber} + ' - ' + claim.description">
                         Motor Claim
                     </option>
-            </select>
-        </div>
+                </select>
+            </div>
+            <div>
+                <label for="payoutAmount">Payout Amount (RM)</label>
+                <input type="number" id="payoutAmount" name="amount" step="0.01" min="10" required />
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="document.getElementById('payoutModal').close()">Cancel</button>
+                <button type="submit">Submit Request</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog id="withdrawalModal">
         <div>
-            <label for="payoutAmount">Payout Amount (RM)</label>
-            <input type="number" id="payoutAmount" name="amount" step="0.01" min="10" required/>
+            <h4>Withdraw Funds to Bank</h4>
+            <button type="button" onclick="document.getElementById('withdrawalModal').close()">&times;</button>
         </div>
-        <div class="modal-footer">
-            <button type="button" onclick="document.getElementById('payoutModal').close()">Cancel</button>
-            <button type="submit">Submit Request</button>
-        </div>
-    </form>
-</dialog>
-<dialog id="withdrawalModal">
-    <div>
-        <h4>Withdraw Funds to Bank</h4>
-        <button type="button" onclick="document.getElementById('withdrawalModal').close()">&times;</button>
-    </div>
-    <form th:action="@{/emoney/payouts/withdraw}" method="post">
-        <div>
-            <label for="bankAccountId">Bank Account Details</label>
-            <select id="bankAccountId" name="bankAccountId" required>
-                <option th:each="bank: ${linkedBanks}"
-                        th:value="${bank.id}"
+        <form th:action="@{/emoney/payouts/withdraw}" method="post">
+            <div>
+                <label for="bankAccountId">Bank Account Details</label>
+                <select id="bankAccountId" name="bankAccountId" required>
+                    <option th:each="bank: ${linkedBanks}" th:value="${bank.id}"
                         th:text="${bank.bankName + ' (' + bank.maskedNumber + ')'}">
-                    Maybank (****)
-                </option>
-            </select>
-        </div>
-        <div>
-            <label for="withdrawAmount">
-                Withdrawal Amount (Max: RM <span th:text="${#numbers.formatDecimal(walletBalance, 1, 2)}">2000</span>)
-            </label>
-            <input type="number" id="withdrawAmount" name="amount" step="0.01" min="10"
-                    th:max="${walletBalance}" required/>
-        </div>
-        <div>
-            <button type="button" onclick="document.getElementById('withdrawalModal').close()">Cancel</button>
-            <button type="submit">Confirm Withdrawal</button>
-        </div>
-    </form>
-</dialog>
+                        Maybank (****)
+                    </option>
+                </select>
+            </div>
+            <div>
+                <label for="withdrawAmount">
+                    Withdrawal Amount (Max: RM <span
+                        th:text="${#numbers.formatDecimal(walletBalance, 1, 2)}">2000</span>)
+                </label>
+                <input type="number" id="withdrawAmount" name="amount" step="0.01" min="10" th:max="${walletBalance}"
+                    required />
+            </div>
+            <div>
+                <button type="button" onclick="document.getElementById('withdrawalModal').close()">Cancel</button>
+                <button type="submit">Confirm Withdrawal</button>
+            </div>
+        </form>
+    </dialog>
 </body>
 
 </html>

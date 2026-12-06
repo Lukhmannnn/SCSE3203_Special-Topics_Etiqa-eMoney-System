@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>eTiqa+ eMoney | Request Claim Payout</title>
+    <link rel="stylesheet" href="../../static/css/payout.css" th:href="@{/css/payout.css}" />
+</head>
+
+<body>
+    <header>
+        <div>
+            <div>
+                eTiqa+ | eMoney Wallet | Customer
+            </div>
+            <div>
+                <a th:href="@{/emoney/payouts}" style="color: #ffcc00; text-decoration: none; font-weight: 600;">
+                    &larr; Back to Payout &amp; Withdrawal
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section>
+            <div>
+                <h3>Request Claim Payout</h3>
+                <p>Select an approved insurance claim to credit into your eMoney wallet.</p>
+            </div>
+
+            <form th:action="@{/emoney/payouts/request}" method="post" style="margin-top: 1.25rem;">
+                <div class="form-group">
+                    <label for="claimId">Approved Claim Reference</label>
+                    <select id="claimId" name="claimId" class="form-control" required>
+                        <option value="" disabled selected>-- Select an Approved Claim --</option>
+                        <option th:each="claim : ${approvedClaims}"
+                                th:value="${claim.id}"
+                                th:text="${claim.claimNumber} + ' - ' + ${claim.description}">
+                            CLM-2026-108 - Motor Accident Repair Claim
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="payoutAmount">Payout Amount (RM)</label>
+                    <input type="number" id="payoutAmount" name="amount" class="form-control"
+                           step="0.01" min="10" placeholder="0.00" required />
+                </div>
+
+                <div class="modal-footer">
+                    <a th:href="@{/emoney/payouts}" class="btn btn-secondary"
+                       style="text-decoration: none; padding: 0.55rem 1.15rem; border-radius: 0.5rem;">
+                        Cancel
+                    </a>
+                    <button type="submit">Submit Request</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+
+</html>
