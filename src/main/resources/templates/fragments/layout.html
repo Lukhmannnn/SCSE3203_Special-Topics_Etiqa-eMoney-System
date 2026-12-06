@@ -132,9 +132,15 @@
             <div class="sidebar-section-label mt-4">ADMINISTRATION</div>
 
             <a class="sidebar-link"
-               th:classappend="${activeTab == 'officer'} ? 'active' : ''"
+               th:classappend="${activeTab == 'paymentOfficer'} ? 'active' : ''"
                th:href="@{/payment/officer}">
                 <i class="bi bi-shield-check me-2"></i> Claim Officer Portal
+            </a>
+
+            <a class="sidebar-link"
+            th:classappend="${activeTab == 'officer'} ? 'active' : ''"
+            th:href="@{/reinvestment/officer/analysis}">
+                <i class="bi bi-pie-chart-fill me-2"></i> Reinvestment Analysis
             </a>
 
             <a class="sidebar-link"

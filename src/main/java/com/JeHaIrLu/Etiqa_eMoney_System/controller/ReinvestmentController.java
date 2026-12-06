@@ -67,4 +67,29 @@ public class ReinvestmentController {
 
         return "redirect:/reinvestment";
     }
+
+        // Officer Reinvestment Analysis Dashboard
+    @GetMapping("/officer/analysis")
+    public String viewOfficerAnalysis(Model model) {
+        model.addAttribute("availablePayoutBalance", reinvestmentService.getAvailablePayoutBalance());
+        model.addAttribute("totalInvested", reinvestmentService.getTotalActivePrincipal());
+        model.addAttribute("totalDividends", reinvestmentService.getTotalAccruedDividends());
+        model.addAttribute("totalExitFees", reinvestmentService.getTotalExitFeesCollected());
+        model.addAttribute("retentionRate", reinvestmentService.getRetentionRate());
+        model.addAttribute("activeCount", reinvestmentService.getActiveCount());
+        model.addAttribute("withdrawnCount", reinvestmentService.getWithdrawnCount());
+        model.addAttribute("fundBreakdown", reinvestmentService.getActiveCapitalByPolicy());
+        model.addAttribute("portfolioList", reinvestmentService.getAllReinvestments());
+
+        return "officer/OfficerReinvestmentAnalysis";
+    }
+
+    // UC_REINV_03: Officer Triggers Dividend Batch Processing
+    @PostMapping("/officer/run-batch")
+    public String runDividendBatch(RedirectAttributes redirectAttributes) {
+        int count = reinvestmentService.runBatchDividendCycle();
+        redirectAttributes.addFlashAttribute("successMsg",
+                "Batch yield cycle completed: accrued dividends credited to " + count + " active policy contract(s).");
+        return "redirect:/reinvestment/officer/analysis";
+    }                                                               
 }

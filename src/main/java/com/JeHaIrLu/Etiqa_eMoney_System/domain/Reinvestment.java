@@ -30,6 +30,7 @@ public class Reinvestment {
     public double getPrincipal() { return principal; }
     public String getYieldRate() { return yieldRate; }
     public double getAccruedDividend() { return accruedDividend; }
+    public void setAccruedDividend(double accruedDividend) { this.accruedDividend = accruedDividend; }
     public LocalDate getDate() { return date; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
