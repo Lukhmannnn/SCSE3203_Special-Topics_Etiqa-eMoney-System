@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>eTiqa+ eMoney | Review &amp; Approve Payout | Claims Officer</title>
+    <link rel="stylesheet" href="../../static/css/payout.css" th:href="@{/css/payout.css}" />
+</head>
+
+<body>
+    <header>
+        <div>
+            <div>
+                eTiqa+ | eMoney Wallet | Claims Officer
+            </div>
+            <div>
+                <a th:href="@{/officer/payouts}">&larr; Back to Approval Queue</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section>
+            <div>
+                <h3>Review and Approve Payout</h3>
+                <p>Verify claim settlement details before crediting the customer's eMoney wallet.</p>
+            </div>
+
+            <div class="detail-summary">
+                <div><strong>Payout Reference:</strong> <span th:text="${payout.referenceId}">PAY-001</span></div>
+                <div><strong>Customer Name:</strong> <span th:text="${payout.customerName}">Sarah</span></div>
+                <div><strong>Customer IC:</strong> <span th:text="${payout.customerIc}">011111-12-2222</span></div>
+                <div>
+                    <strong>Approved Claim:</strong>
+                    <span th:text="${payout.claimNumber + ' - ' + payout.claimDescription}">
+                        CLAIM-001 - Motor Insurance Claim
+                    </span>
+                </div>
+                <div>
+                    <strong>Submitted Date:</strong>
+                    <span th:text="${#temporals.format(payout.createdAt, 'dd MMM yyyy')}">04 Dec 2026</span>
+                </div>
+                <div>
+                    <strong>Payout Amount:</strong>
+                    <span>RM <strong th:text="${#numbers.formatDecimal(payout.amount, 1, 'COMMA', 2, 'POINT')}">500.00</strong></span>
+                </div>
+            </div>
+
+            <form th:action="@{/officer/payouts/{id}/approve(id=${payout.id})}" method="post">
+                <div class="form-group">
+                    <label for="remarks">Verification Remarks (Optional)</label>
+                    <textarea id="remarks" name="remarks" rows="3" class="form-control"
+                              placeholder="e.g., Claim settlement verified and cleared for eMoney wallet credit."></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <a th:href="@{/officer/payouts}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-approve"
+                            onclick="return confirm('Confirm approval of this payout?');">
+                        Approve Payout
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+
+</html>
