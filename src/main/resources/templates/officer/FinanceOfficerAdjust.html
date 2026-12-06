@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>eTiqa+ eMoney | Adjust Payout Amount | Financial Officer</title>
+    <link rel="stylesheet" href="../../static/css/reconcile.css" th:href="@{/css/reconcile.css}" />
+</head>
+<body>
+    <header class="navbar">
+        <div class="navbar-brand">eTiqa+ | eMoney Wallet | Financial Officer</div>
+        <div class="navbar-meta"><span class="sync-badge">Welcome !</span></div>
+    </header>
+
+    <main class="container">
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <span class="kpi-label">Pending Adjustment</span>
+                <strong class="kpi-value tabular-nums" th:text="'RM ' + ${#numbers.formatDecimal(pendingTotal, 1, 'COMMA', 2, 'POINT')}">RM 42,850.00</strong>
+                <span class="kpi-subtext" th:text="${pendingCount} + ' payouts awaiting review'">8 payouts awaiting review</span>
+            </div>
+            <div class="kpi-card kpi-warning">
+                <span class="kpi-label">Unreconciled Discrepancies</span>
+                <strong class="kpi-value tabular-nums" th:text="${discrepencyCount}">3</strong>
+                <span class="kpi-subtext">Internal DB vs Bank Mismatch</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Reconciled Today</span>
+                <strong class="kpi-value tabular-nums" th:text="'RM ' + ${#numbers.formatDecimal(reconciledTotal, 1, 'COMMA', 2, 'POINT')}">RM 118,400.00</strong>
+                <span class="kpi-subtext" th:text="${reconciledCount} + ' transactions matched'">24 transactions matched</span>
+            </div>
+        </section>
+
+        <nav class="tab-bar">
+            <a class="tab-btn active" th:href="@{/finance/reconciliation/adjust}">1. Adjust Payout Amount</a>
+            <a class="tab-btn" th:href="@{/finance/reconciliation/transactions}">2. Reconcile Transactions</a>
+            <a class="tab-btn" th:href="@{/finance/reconciliation/report}">3. Reconciliation Report</a>
+        </nav>
+
+        <section>
+            <div class="panel-header">
+                <div>
+                    <h2>Payout Policy Verification &amp; Adjustment</h2>
+                    <p>Verify calculated amount against Etiqa+ policy limits</p>
+                </div>
+                <form th:action="@{/finance/reconciliation/adjust}" method="get" class="filter-group">
+                    <input type="text" name="keyword" th:value="${param.keyword}" placeholder="Search Claim ID or Policy" class="input-field">
+                    <button type="submit" class="btn btn-dark">Filter</button>
+                </form>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="data-table tabular-nums">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Policy No.</th>
+                            <th>Beneficiary</th>
+                            <th class="text-right">Calculated (RM)</th>
+                            <th class="text-right">Policy Limit (RM)</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="payout : ${payoutList}">
+                            <td class="font-bold" th:text="${payout.claimId}">CLM-001</td>
+                            <td th:text="${payout.policyNo}">POLICY-001</td>
+                            <td th:text="${payout.beneficiaryName}">Sarah</td>
+                            <td class="text-right" th:text="${#numbers.formatDecimal(payout.calculatedAmount, 1, 'COMMA', 2, 'POINT')}">5,450.00</td>
+                            <td class="text-right" th:text="${#numbers.formatDecimal(payout.policyCap, 1, 'COMMA', 2, 'POINT')}">5,000.00</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${payout.status == 'ADJUSTED' ? 'badge-yellow' : 'badge-neutral'}"
+                                      th:text="${payout.status}">PENDING</span>
+                            </td>
+                            <td>
+                                <a class="btn btn-yellow btn-sm"
+                                   th:href="@{/finance/reconciliation/adjust(selectedClaimId=${payout.claimId})}">
+                                    Select
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="report-form-card" style="margin-top: 1.5rem;">
+                <h3>Adjust Payout Amount</h3>
+                <form th:action="@{/finance/reconciliation/adjust}" method="post" class="form-grid" style="margin-top: 1rem;">
+                    <div class="form-group">
+                        <label for="claimId">Claim ID</label>
+                        <input type="text" id="claimId" name="claimId" class="input-field"
+                               th:value="${selectedPayout != null ? selectedPayout.claimId : ''}"
+                               placeholder="Select a row above or enter Claim ID" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="adjustedAmount">Corrected Payout Amount (RM)</label>
+                        <input type="number" step="0.01" id="adjustedAmount" name="adjustedAmount" class="input-field"
+                               th:value="${selectedPayout != null ? selectedPayout.policyCap : ''}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reasonCode">Policy Adjustment Reason</label>
+                        <select id="reasonCode" name="reasonCode" class="input-field" required>
+                            <option value="POLICY_CAP">Policy Coverage Cap Applied</option>
+                            <option value="DEDUCTIBLE">Deductible / Co-insurance Deduction</option>
+                            <option value="CALC_CORRECTION">eTiqa+ Calculation Correction</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="justify-content: flex-end;">
+                        <button type="submit" class="btn btn-yellow">Confirm Adjustment</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

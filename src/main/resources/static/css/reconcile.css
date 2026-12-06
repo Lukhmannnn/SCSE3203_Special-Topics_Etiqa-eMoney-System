@@ -158,6 +158,8 @@ table tbody tr:last-child td {
 }
 
 .tab-btn {
+    text-decoration: none;
+    display: inline-block;
     background: var(--bg-subtle);
     border: 1.5px solid var(--border-color);
     border-bottom: none;
