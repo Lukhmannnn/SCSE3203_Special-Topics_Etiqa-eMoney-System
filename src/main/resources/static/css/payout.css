@@ -1,11 +1,15 @@
 :root {
-  --etiqa-yellow: #ffcc00;
-  --etiqa-yellow-hover: #e6b800;
-  --etiqa-dark: #1e1e1e;
-  --etiqa-bg: #f4f5f7;
-  --surface-white: #ffffff;
-  --border-color: #e5e7eb;
-  --text-muted: #6b7280;
+  --bg-page: #ffffff;
+  --bg-subtle: #f7f7f7;
+  --brand-yellow: #ffcb05;
+  --brand-yellow-hover: #eab800;
+  --text-black: #111111;
+  --text-muted: #555555;
+  --border-color: #dcdcdc;
+  --border-dark: #111111;
+  --status-green: #15803d;
+  --status-amber: #b45309;
+  --status-red: #b91c1c;
 }
 
 * {
@@ -14,291 +18,317 @@
   padding: 0;
 }
 
-a.btn-request {
-  display: inline-block;
-  text-decoration: none;
-  padding: 0.55rem 1.15rem;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  background-color: var(--etiqa-dark);
-  color: #ffffff;
-}
-
-a.btn-request:hover {
-  background-color: #374151;
-}
-
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: var(--etiqa-bg);
-  color: var(--etiqa-dark);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-black);
   line-height: 1.5;
 }
 
 /* =========================================
-   1. HEADER (Matches both HTML files)
+   1. HEADER  (reconcile "navbar")
    ========================================= */
 header {
-  background-color: var(--etiqa-dark);
-  color: #ffffff;
-  padding: 1rem 0;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background-color: var(--brand-yellow);
+  color: var(--text-black);
+  border-bottom: 2px solid var(--border-dark);
+  padding: 0.9rem 0;
 }
 
 header > div {
-  max-width: 1024px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 0 1rem;
+  padding: 0 1.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
 }
 
+/* Brand text */
 header > div > div:first-child {
-  font-weight: 800;
-  font-size: 1.05rem;
-  color: var(--etiqa-yellow);
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--text-black);
 }
 
+/* Right-hand pill (reconcile "sync-badge") */
 header > div > div:last-child {
+  background-color: #ffffff;
+  border: 1px solid var(--border-dark);
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
   font-size: 0.875rem;
-  color: #e5e7eb;
+  font-weight: 600;
+  color: var(--status-green);
+}
+
+/* Back link inside the pill (overrides the inline yellow colour,
+   which would be invisible on a yellow navbar) */
+header a {
+  color: var(--text-black) !important;
+  text-decoration: none !important;
+  font-weight: 700 !important;
+}
+
+header a:hover {
+  text-decoration: underline !important;
 }
 
 /* =========================================
    2. MAIN CONTAINER & CARDS
    ========================================= */
 main {
-  max-width: 1024px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
+  max-width: 1280px;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
 }
 
-/* Flash Success Banner (ClaimOfficerPayment.html) */
+/* Flash success banner */
 main > div[th\:if*="successMessage"],
 main > div:first-child:not(:has(p)) {
-  background-color: #dcfce7;
-  border: 1px solid #86efac;
-  color: #166534;
+  background-color: #ffffff;
+  border: 1.5px solid var(--status-green);
+  border-left: 6px solid var(--status-green);
+  color: var(--status-green);
   padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 600;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
-/* Sections as White Cards */
+/* Sections as bordered cards */
 main > section {
-  background-color: var(--surface-white);
-  border: 1px solid var(--border-color);
-  border-radius: 0.75rem;
-  padding: 1.5rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  background-color: var(--bg-page);
+  border: 1.5px solid var(--border-dark);
+  border-radius: 6px;
+  padding: 1.25rem;
 }
 
-/* Customer Top Wallet Section (CustPayment.html first <section>) */
+/* ---- Customer wallet card (reconcile "kpi-card kpi-warning") ---- */
 main > section:first-of-type:has(h1) {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 1.5rem;
+  border-left: 6px solid var(--brand-yellow);
 }
 
-main > section:first-of-type h1 {
-  font-size: 1.875rem;
-  font-weight: 700;
-  margin-top: 0.25rem;
-}
-
-main > section:first-of-type p {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
+main > section:has(h1) > div:first-child p {
+  font-size: 0.85rem;
   font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
 }
 
-/* Customer Action Buttons Container */
+main > section:has(h1) h1 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  margin-top: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Wallet action buttons */
 main > section:first-of-type > div:last-child {
   display: flex;
   gap: 0.75rem;
   flex-wrap: wrap;
 }
 
-/* Claims Officer KPI Blocks (Unwrapped <p>/<div> & Approved Today <div>) */
+/* ---- Claims-officer KPI blocks (kept for other pages) ---- */
 main > p {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
+  font-size: 0.85rem;
   font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
   margin-bottom: -0.75rem;
 }
 
 main > div:has(p) {
-  background-color: var(--surface-white);
-  border: 1px solid var(--border-color);
-  border-radius: 0.75rem;
-  padding: 1.25rem 1.5rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  background-color: var(--bg-page);
+  border: 1.5px solid var(--border-dark);
+  border-radius: 6px;
+  padding: 1.25rem;
 }
 
 main > div:has(p) > p:first-child {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  font-size: 0.85rem;
   font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
 }
 
 main > div:has(p) > div {
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 1.75rem;
+  font-weight: 800;
   margin: 0.25rem 0;
+  font-variant-numeric: tabular-nums;
 }
 
 main > div:has(p) > p:last-child {
-  font-size: 0.75rem;
+  font-size: 0.825rem;
   color: var(--text-muted);
 }
 
 /* =========================================
-   3. BUTTONS
+   3. BUTTONS  (reconcile ".btn")
    ========================================= */
-button {
-  padding: 0.55rem 1.15rem;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  border: none;
+button,
+.btn,
+a.btn-request {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+  border: 1.5px solid var(--border-dark);
+  border-radius: 4px;
   cursor: pointer;
-  transition: background-color 0.2s, opacity 0.2s;
-  background-color: var(--etiqa-dark);
+  background-color: var(--text-black);   /* btn-dark by default */
   color: #ffffff;
 }
 
-button:hover {
-  background-color: #374151;
+.btn {
+  border-radius: 4px !important;         /* beats inline radius on <a class="btn"> */
 }
 
-/* Primary Yellow Button (2nd button in Customer wallet & submit buttons) */
-main > section:first-of-type > div:last-child button:last-child,
-dialog form button[type="submit"] {
-  background-color: var(--etiqa-yellow);
-  color: var(--etiqa-dark);
-  font-weight: 700;
+/* Wallet: first button yellow, second dark */
+a.btn-request:first-child {
+  background-color: var(--brand-yellow);
+  color: var(--text-black);
 }
 
-main > section:first-of-type > div:last-child button:last-child:hover,
-dialog form button[type="submit"]:hover {
-  background-color: var(--etiqa-yellow-hover);
+a.btn-request:first-child:hover {
+  background-color: var(--brand-yellow-hover);
 }
 
-/* Officer Approve Button in Table & Modal */
+a.btn-request:last-child:hover {
+  background-color: #333333;
+}
+
+/* Primary yellow submit buttons (forms directly inside a section, and dialogs) */
+section > form button[type="submit"],
+dialog form button[type="submit"],
+main > section:first-of-type > div:last-child button:last-child {
+  background-color: var(--brand-yellow);
+  color: var(--text-black);
+}
+
+section > form button[type="submit"]:hover,
+dialog form button[type="submit"]:hover,
+main > section:first-of-type > div:last-child button:last-child:hover {
+  background-color: var(--brand-yellow-hover);
+}
+
+/* Secondary / outline */
+.btn-secondary {
+  background-color: #ffffff;
+  color: var(--text-black);
+}
+
+.btn-secondary:hover {
+  background-color: var(--bg-subtle);
+}
+
+/* Officer approve (table + modal) */
 td button[type="button"],
 .btn-approve {
-  background-color: #16a34a !important;
+  background-color: var(--status-green) !important;
   color: #ffffff !important;
-  padding: 0.4rem 0.85rem;
-  font-size: 0.8rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.825rem;
 }
 
 td button[type="button"]:hover,
 .btn-approve:hover {
-  background-color: #15803d !important;
+  background-color: #116632 !important;
 }
 
-/* Customer Cancel Button inside Table Form */
+/* Customer "Cancel" inside table row (destructive outline, btn-sm) */
 td form button[type="submit"] {
-  background-color: #fee2e2;
-  color: #b91c1c;
-  padding: 0.3rem 0.65rem;
-  font-size: 0.75rem;
+  background-color: #ffffff;
+  color: var(--status-red);
+  border-color: var(--status-red);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.825rem;
   margin-left: 0.5rem;
 }
 
 td form button[type="submit"]:hover {
-  background-color: #fecaca;
-}
-
-.btn-secondary {
-  background-color: #f3f4f6;
-  color: #374151;
-}
-
-.btn-secondary:hover {
-  background-color: #e5e7eb;
+  background-color: #fef2f2;
 }
 
 /* =========================================
-   4. SECTION HEADERS, SEARCH & FILTER TABS
+   4. PANEL HEADER, SEARCH & TABS
    ========================================= */
 section > div:first-child h3 {
-  font-size: 1.125rem;
+  font-size: 1.25rem;
   font-weight: 700;
-  margin-bottom: 0.25rem;
 }
 
 section > div:first-child p {
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: var(--text-muted);
 }
 
-/* Controls Row (Search + Filter Tabs) */
+/* Controls row (second child of the history section): reconcile "tab-bar" */
 section > div:nth-child(2) {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin: 1.25rem 0;
+  justify-content: flex-start;
+  align-items: flex-end;
+  gap: 0.5rem;
+  border-bottom: 2px solid var(--border-dark);
+  margin: 1.25rem 0 1.5rem;
 }
 
+/* Tabs (reconcile "tab-btn") */
+section > div:nth-child(2) a {
+  display: inline-block;
+  text-decoration: none;
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border-color);
+  border-bottom: none;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  border-radius: 6px 6px 0 0;
+}
+
+section > div:nth-child(2) a.active {
+  background-color: var(--brand-yellow);
+  color: var(--text-black);
+  border-color: var(--border-dark);
+}
+
+/* Optional search form (officer pages) */
 section form[method="get"] {
   display: flex;
   gap: 0.5rem;
 }
 
 section form[method="get"] input[type="text"] {
-  padding: 0.45rem 0.75rem;
-  border: 1px solid #d1d5db;
-  border-radius: 0.5rem;
-  font-size: 0.85rem;
+  padding: 0.55rem 0.75rem;
+  border: 1.5px solid var(--border-dark);
+  border-radius: 4px;
+  font-size: 0.9rem;
   min-width: 220px;
-}
-
-/* Filter Pill Container */
-section > div:nth-child(2) > div:last-child {
-  display: inline-flex;
-  background-color: #f3f4f6;
-  padding: 0.25rem;
-  border-radius: 0.5rem;
-  gap: 0.25rem;
-}
-
-section > div:nth-child(2) a {
-  text-decoration: none;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  padding: 0.375rem 0.75rem;
-  border-radius: 0.375rem;
-}
-
-section > div:nth-child(2) a.active {
-  background-color: var(--surface-white);
-  color: var(--etiqa-dark);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  background-color: #ffffff;
 }
 
 /* =========================================
-   5. DATA TABLES & BADGES
+   5. DATA TABLE & BADGES  (reconcile "table-wrapper / data-table")
    ========================================= */
-section > div:last-child {
+main > section:nth-of-type(2) > div:last-child {
+  border: 1.5px solid var(--border-dark);
+  border-radius: 6px;
   overflow-x: auto;
 }
 
@@ -306,47 +336,58 @@ table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
 }
 
 th {
-  background-color: #f9fafb;
-  color: var(--text-muted);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  padding: 0.875rem 1rem;
-  border-top: 1px solid var(--border-color);
-  border-bottom: 1px solid var(--border-color);
+  background-color: var(--bg-subtle);
+  color: var(--text-black);
+  font-weight: 700;
+  padding: 0.75rem 1rem;
+  border-bottom: 1.5px solid var(--border-dark);
+  text-align: left;
 }
 
 td {
-  padding: 0.9rem 1rem;
+  padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--border-color);
-  font-size: 0.875rem;
   vertical-align: middle;
 }
 
-tbody tr:hover {
-  background-color: #f9fafb;
+tbody tr:last-child td {
+  border-bottom: none;
 }
 
+tbody tr:hover {
+  background-color: #fffdf2;
+}
+
+/* Two-line "Details" cell */
 td > div:first-child {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 td > div:last-child:not(:first-child) {
-  font-size: 0.75rem;
+  font-size: 0.825rem;
   color: var(--text-muted);
 }
 
+/* "Track" link styled as btn-outline btn-sm */
 td a {
-  color: #2563eb;
-  font-size: 0.75rem;
-  font-weight: 600;
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.825rem;
+  font-weight: 700;
+  color: var(--text-black);
+  background-color: #ffffff;
+  border: 1.5px solid var(--border-dark);
+  border-radius: 4px;
   text-decoration: none;
 }
 
 td a:hover {
-  text-decoration: underline;
+  background-color: var(--brand-yellow);
 }
 
 td form {
@@ -354,135 +395,172 @@ td form {
 }
 
 .mono {
-  font-family: monospace;
-  font-size: 0.825rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.text-right {
+  text-align: right;
 }
 
 .text-positive {
-  color: #16a34a;
+  color: var(--status-green);
   font-weight: 700;
 }
 
 .text-negative {
-  color: var(--etiqa-dark);
+  color: var(--text-black);
   font-weight: 700;
 }
 
-/* Status Badges */
+/* Status badges (reconcile "badge": black outline, 4px radius) */
 span[class*="badge-"] {
   display: inline-block;
-  padding: 0.2rem 0.65rem;
-  border-radius: 9999px;
+  padding: 0.2rem 0.55rem;
   font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.badge-APPROVED {
-  background-color: #dcfce7;
-  color: #166534;
+  font-weight: 700;
+  border-radius: 4px;
+  border: 1px solid var(--border-dark);
 }
 
 .badge-PENDING {
-  background-color: #fef9c3;
-  color: #854d0e;
+  background-color: var(--brand-yellow);
+  color: var(--text-black);
+}
+
+.badge-APPROVED {
+  background-color: var(--status-green);
+  color: #ffffff;
 }
 
 .badge-CANCELLED {
-  background-color: #f3f4f6;
-  color: #4b5563;
+  background-color: var(--bg-subtle);
+  color: var(--text-muted);
 }
 
 /* =========================================
-   6. DIALOG MODALS (Matches both HTML files)
+   6. FORMS  (reconcile "report-form-card", "form-group", "input-field")
+   ========================================= */
+section > form[method="post"] {
+  border: 1.5px solid var(--border-dark);
+  border-radius: 6px;
+  padding: 1.5rem;
+  background-color: var(--bg-subtle);
+}
+
+.form-group,
+dialog form > div:not(.modal-footer) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.form-group label,
+dialog label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.form-control,
+dialog input,
+dialog select,
+dialog textarea {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1.5px solid var(--border-dark);
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  background-color: #ffffff;
+  color: var(--text-black);
+}
+
+.form-control:focus,
+dialog input:focus,
+dialog select:focus,
+dialog textarea:focus {
+  outline: 2px solid var(--brand-yellow);
+  outline-offset: 1px;
+}
+
+.modal-footer,
+dialog form > div:last-child {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-color);
+}
+
+/* Read-only summary block (reconcile "info-strip") */
+.detail-summary {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 0.65rem 0.85rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* =========================================
+   7. DIALOG MODALS  (reconcile "modal-card")
    ========================================= */
 dialog {
   margin: auto;
-  border: none;
-  border-radius: 0.75rem;
-  padding: 1.5rem;
-  max-width: 440px;
+  padding: 0;
+  border: 2px solid var(--border-dark);
+  border-radius: 6px;
+  max-width: 480px;
   width: 90%;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
 }
 
 dialog::backdrop {
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.55);
 }
 
 dialog > div:first-child {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 0.75rem;
-  margin-bottom: 1rem;
+  background-color: var(--brand-yellow);
+  border-bottom: 1.5px solid var(--border-dark);
+  padding: 0.9rem 1.25rem;
 }
 
 dialog > div:first-child h4 {
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 700;
 }
 
 dialog > div:first-child button {
   background: none;
-  color: var(--text-muted);
+  border: none;
+  color: var(--text-black);
   font-size: 1.5rem;
+  font-weight: 700;
   padding: 0 0.25rem;
   line-height: 1;
 }
 
 dialog > div:first-child button:hover {
   background: none;
-  color: var(--etiqa-dark);
 }
 
-.detail-summary {
-  background-color: #f9fafb;
-  border: 1px solid var(--border-color);
-  border-radius: 0.5rem;
-  padding: 0.875rem;
-  margin-bottom: 1rem;
-  font-size: 0.825rem;
-  line-height: 1.6;
-}
-
-dialog form > div:not(.modal-footer),
-.form-group {
-  margin-bottom: 1rem;
-}
-
-dialog label {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  margin-bottom: 0.35rem;
-}
-
-dialog input,
-dialog select,
-dialog textarea,
-.form-control {
-  width: 100%;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #d1d5db;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  font-family: inherit;
-}
-
-dialog form > div:last-child,
-.modal-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-top: 1.25rem;
+dialog form {
+  padding: 1.25rem;
 }
 
 dialog form > div:last-child button[type="button"] {
-  background-color: #f3f4f6;
-  color: #374151;
+  background-color: #ffffff;
+  color: var(--text-black);
 }
 
 dialog form > div:last-child button[type="button"]:hover {
-  background-color: #e5e7eb;
+  background-color: var(--bg-subtle);
 }
