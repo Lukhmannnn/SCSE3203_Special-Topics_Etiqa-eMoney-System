@@ -66,6 +66,12 @@
             </a>
 
             <a class="sidebar-link"
+               th:classappend="${activeTab == 'reconciliation'} ? 'active' : ''"
+               th:href="@{/finance/reconciliation}">
+                <i class="bi bi-calculator me-2"></i> Finance Officer Portal
+            </a>
+
+            <a class="sidebar-link"
                th:classappend="${activeTab == 'officer'} ? 'active' : ''"
                th:href="@{/reinvestment/officer/analysis}">
                 <i class="bi bi-pie-chart-fill me-2"></i> Reinvestment Analysis

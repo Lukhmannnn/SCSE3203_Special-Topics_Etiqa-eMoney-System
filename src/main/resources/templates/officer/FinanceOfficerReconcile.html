@@ -1,145 +1,258 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width , initial-scale=1.0" />
-    <title>eTiqa+ eMoney | Payout and Reconciliation | Financial Officer</title>
-    <link rel="stylesheet" href="../../static/css/reconcile.css" th:href="@{/css/reconcile.css}" />
-</head>
+<head th:replace="~{fragments/layout :: head('Reconcile Transactions', '/css/reconcile.css')}"></head>
 
 <body>
-    <header class="navbar">
-        <div class="navbar-brand">
-            eTiqa+ | eMoney Wallet | Financial Officer
-        </div>
-        <div class="navbar-meta">
-            <span class="sync-badge">Welcome !</span>
-        </div>
-    </header>
 
+    <div class="app-wrapper">
+        <!-- Shared Left Sidebar -->
+        <aside th:replace="~{fragments/layout :: sidebar('reconciliation')}"></aside>
 
-    <main class="container">
-        <section class="kpi-grid">
-            <div class="kpi-card">
-                <span class="kpi-label">Pending Adjustment</span>
-                <strong class="kpi-value tabular-nums"
-                    th:text="'RM ' + ${#numbers.formatDecimal(pendingTotal, 1, 'COMMA', 2, 'POINT')}">RM
-                    42,850.00</strong>
-                <span class="kpi-subtext" th:text="${pendingCount} + ' payout awaiting review'">8 payouts awaiting
-                    review</span>
-            </div>
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
 
-            <div class="kpi-card kpi-warning">
-                <span class="kpi-label">Unreconciled Discrepencies</span>
-                <strong class="kpi-value tabular-nums" th:text="${discrepencyCount}">3</strong>
-                <span class="kpi-subtext">Internal DB vs Bank Mismatch</span>
-            </div>
-
-            <div class="kpi-card">
-                <span class="kpi-label">Reconciled Today</span>
-                <strong class="kpi-value tabular-nums"
-                    th:text="'RM ' + ${#numbers.formatDecimal(reconciledTotal, 1, 'COMMA', 2, 'POINT')}">RM
-                    118,400.00</strong>
-                <span class="kpi-subtext" th:text="${reconciledCount} + ' transactions matched'">24 transaction
-                    matched</span>
-            </div>
-
-        </section>
-
-        <nav class="tab-bar" role="tablist">
-            <a class="tab-btn" th:href="@{/finance/reconciliation/adjust}">1. Adjust Payout Amount</a>
-            <a class="tab-btn active" th:href="@{/finance/reconciliation/transactions}">2. Reconcile Transactions</a>
-            <a class="tab-btn" th:href="@{/finance/reconciliation/report}">3. Reconciliation Report</a>
-        </nav>
-
-        <section>
-            <div class="panel-header">
+            <!-- Breadcrumb & Welcome -->
+            <div class="page-topbar d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div>
-                    <h2>Payout Policy Verification &amp; Adjustment</h2>
-                    <p>Verify calculated amount against Etiqa+ policy limits</p>
+                    <div class="page-breadcrumb">Finance / <span>Payout Reconciliation &amp; Analysis</span></div>
+                    <div class="d-flex align-items-center gap-2">
+                        <h4 class="fw-bold mb-0">Welcome, Financial Officer!</h4>
+                        <span class="sync-pill"><i class="bi bi-check-circle-fill"></i> System Synced</span>
+                    </div>
                 </div>
-                <form th:action="@{/finance/reconciliation/adjust}" method="get" class="filter-group">
-                    <input type="text" name="keyword" th:value="${param.keyword}"
-                        placeholder="Search Claim ID or Policy" class="input-field">
-                    <button type="submit" class="btn btn-dark">Filter</button>
+            </div>
+
+            <!-- Hero Banner + KPI Summary -->
+            <section class="reconcile-hero">
+                <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-4">
+                    <div>
+                        <span class="hero-badge">FINANCE &amp; RECONCILIATION MODULE</span>
+                        <h2 class="hero-title">Payout Reconciliation &amp; Analysis</h2>
+                        <p class="hero-subtitle">
+                            Upload daily bank settlement statements and match internal eMoney payout records
+                            against cleared bank debits to flag or resolve discrepancies.
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn-etiqa-outline" th:href="@{/finance/reconciliation/adjust}">
+                                <i class="bi bi-sliders"></i> Adjust Payout Amount
+                            </a>
+                            <a class="btn-etiqa" th:href="@{/finance/reconciliation/transactions}">
+                                <i class="bi bi-arrow-left-right"></i> Reconcile Transactions
+                            </a>
+                            <a class="btn-etiqa-outline" th:href="@{/finance/reconciliation/report}">
+                                <i class="bi bi-file-earmark-arrow-down"></i> Export Report
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Right KPI Inset Card -->
+                    <div class="hero-kpi-box tabular-nums">
+                        <div class="hero-kpi-title">
+                            <i class="bi bi-wallet2"></i> PENDING ADJUSTMENT
+                        </div>
+                        <div class="hero-kpi-main"
+                            th:text="'RM ' + ${#numbers.formatDecimal(pendingTotal, 1, 'COMMA', 2, 'POINT')}">
+                            RM 21,120.00
+                        </div>
+                        <div class="hero-kpi-sub" th:text="${pendingCount} + ' payouts awaiting review'">
+                            4 payouts awaiting review
+                        </div>
+
+                        <div class="hero-kpi-divider"></div>
+
+                        <div class="d-flex justify-content-between gap-4">
+                            <div>
+                                <div class="hero-mini-stat-val text-warning" th:text="${discrepencyCount}">2</div>
+                                <div class="hero-mini-stat-lbl">Discrepancies</div>
+                            </div>
+                            <div class="text-end">
+                                <div class="hero-mini-stat-val text-success"
+                                    th:text="'RM ' + ${#numbers.formatDecimal(reconciledTotal, 1, 'COMMA', 2, 'POINT')}">
+                                    RM 4,500.00
+                                </div>
+                                <div class="hero-mini-stat-lbl" th:text="${reconciledCount} + ' matched today'">
+                                    1 matched today
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Use Case Tab Navigation -->
+            <nav class="uc-tabs">
+                <a class="uc-tab" th:href="@{/finance/reconciliation/adjust}">1. Adjust Payout Amount</a>
+                <a class="uc-tab active" th:href="@{/finance/reconciliation/transactions}">2. Reconcile Transactions</a>
+                <a class="uc-tab" th:href="@{/finance/reconciliation/report}">3. Reconciliation Report</a>
+            </nav>
+
+            <!-- Bank Statement CSV Upload Bar -->
+            <div class="etiqa-card mb-4">
+                <div class="etiqa-card-header">
+                    <div>
+                        <i class="bi bi-cloud-arrow-up text-warning me-2"></i>
+                        Import Bank Statement (CSV)
+                    </div>
+                    <span class="small text-light opacity-75">Expected format: bankRef,yyyy-MM-dd,amount</span>
+                </div>
+                <form th:action="@{/finance/reconciliation/upload-statement}" method="post"
+                    enctype="multipart/form-data" class="p-4">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-8">
+                            <input type="file" name="bankCsv" accept=".csv" class="form-control etiqa-input" required>
+                        </div>
+                        <div class="col-md-4 d-grid">
+                            <button type="submit" class="btn btn-dark fw-semibold py-2">
+                                <i class="bi bi-upload me-1"></i> Upload Bank Records
+                            </button>
+                        </div>
+                    </div>
                 </form>
             </div>
 
-            <div class="table-wrapper">
-                <table class="data-table tabular-nums">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Policy No.</th>
-                            <th>Beneficiary</th>
-                            <th class="text-right">Calculated (RM)</th>
-                            <th class="text-right">Policy Limit (RM)</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="payout : ${payoutList}">
-                            <td class="font-bold" th:text="${payout.claimId}">CLM-001</td>
-                            <td th:text="${payout.policyNo}">POLICY-001</td>
-                            <td th:text="${payout.beneficiaryName}">Sarah</td>
-                            <td class="text-right"
-                                th:text="${#numbers.formatDecimal(payout.calculatedAmount, 1, 'COMMA', 2, 'POINT')}">
-                                5,450.00</td>
-                            <td class="text-right"
-                                th:text="${#numbers.formatDecimal(payout.policyCap, 1, 'COMMA', 2, 'POINT')}">5,000.00
-                            </td>
-                            <td>
-                                <span class="badge"
-                                    th:classappend="${payout.status == 'ADJUSTED' ? 'badge-yellow' : 'badge-neutral'}"
-                                    th:text="${payout.status}">PENDING</span>
-                            </td>
-                            <td>
-                                <a class="btn btn-yellow btn-sm"
-                                    th:href="@{/finance/reconciliation/adjust(selectedClaimId=${payout.claimId})}">
-                                    Select
-                                </a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <!-- Dual Ledger Comparison Grid -->
+            <div class="row g-4 mb-4">
+                <!-- Left Ledger: Internal Database Payouts -->
+                <div class="col-lg-6">
+                    <div class="etiqa-card h-100">
+                        <div class="etiqa-card-header">
+                            <div>
+                                <i class="bi bi-database text-warning me-2"></i>
+                                Internal eMoney Ledger
+                            </div>
+                            <span class="badge bg-secondary" th:text="${#lists.size(internalTxList)} + ' records'">5
+                                records</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 etiqa-table tabular-nums">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Reference</th>
+                                        <th>Date</th>
+                                        <th class="text-end">Amount (RM)</th>
+                                        <th>State</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="tx : ${internalTxList}">
+                                        <td class="text-muted fw-semibold" th:text="'#' + ${tx.id}">#1</td>
+                                        <td class="fw-bold" th:text="${tx.refId}">TX-2026-001</td>
+                                        <td th:text="${tx.date}">2026-12-04</td>
+                                        <td class="text-end fw-semibold"
+                                            th:text="${#numbers.formatDecimal(tx.amount, 1, 'COMMA', 2, 'POINT')}">
+                                            4,500.00
+                                        </td>
+                                        <td>
+                                            <span class="status-pill"
+                                                th:classappend="${tx.matchState == 'MATCHED' ? 'status-matched' : (tx.matchState == 'DISCREPANCY' ? 'status-discrepancy' : 'status-unmatched')}"
+                                                th:text="${tx.matchState}">UNMATCHED</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Ledger: Bank Statement Records -->
+                <div class="col-lg-6">
+                    <div class="etiqa-card h-100">
+                        <div class="etiqa-card-header">
+                            <div>
+                                <i class="bi bi-bank text-warning me-2"></i>
+                                Bank Settlement Records
+                            </div>
+                            <span class="badge bg-secondary" th:text="${#lists.size(bankTxList)} + ' records'">5
+                                records</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 etiqa-table tabular-nums">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Bank Ref</th>
+                                        <th>Value Date</th>
+                                        <th class="text-end">Debit (RM)</th>
+                                        <th>State</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="bank : ${bankTxList}">
+                                        <td class="text-muted fw-semibold" th:text="'#' + ${bank.id}">#101</td>
+                                        <td class="fw-bold" th:text="${bank.bankRef}">MBB-88901</td>
+                                        <td th:text="${bank.valueDate}">2026-12-04</td>
+                                        <td class="text-end fw-semibold"
+                                            th:text="${#numbers.formatDecimal(bank.debitAmount, 1, 'COMMA', 2, 'POINT')}">
+                                            4,500.00
+                                        </td>
+                                        <td>
+                                            <span class="status-pill"
+                                                th:classappend="${bank.matchState == 'MATCHED' ? 'status-matched' : (bank.matchState == 'DISCREPANCY' ? 'status-discrepancy' : 'status-unmatched')}"
+                                                th:text="${bank.matchState}">UNMATCHED</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <!-- Inline Adjustment Form (No JS Modal Required) -->
-            <div class="report-form-card" style="margin-top: 1.5rem;">
-                <h3>Adjust Payout Amount</h3>
-                <form th:action="@{/finance/reconciliation/adjust}" method="post" class="form-grid"
-                    style="margin-top: 1rem;">
-                    <div class="form-group">
-                        <label for="claimId">Claim ID</label>
-                        <input type="text" id="claimId" name="claimId" class="input-field"
-                            th:value="${selectedPayout != null ? selectedPayout.claimId : ''}"
-                            placeholder="Select a row above or enter Claim ID" required>
+            <!-- Match / Flag Pair Action Card -->
+            <div class="etiqa-card">
+                <div class="etiqa-card-header">
+                    <div>
+                        <i class="bi bi-link-45deg text-warning me-2"></i>
+                        Match or Flag Ledger Pair
                     </div>
+                </div>
 
-                    <div class="form-group">
-                        <label for="adjustedAmount">Corrected Payout Amount (RM)</label>
-                        <input type="number" step="0.01" id="adjustedAmount" name="adjustedAmount" class="input-field"
-                            th:value="${selectedPayout != null ? selectedPayout.policyCap : ''}" required>
-                    </div>
+                <form th:action="@{/finance/reconciliation/match}" method="post" class="p-4">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label for="internalTxId" class="form-label-sm">Internal Transaction</label>
+                            <select id="internalTxId" name="internalTxId" class="form-select etiqa-input" required>
+                                <option th:each="tx : ${internalTxList}" th:value="${tx.id}"
+                                    th:text="'#' + ${tx.id} + ' — ' + ${tx.refId} + ' (RM ' + ${#numbers.formatDecimal(tx.amount, 1, 'COMMA', 2, 'POINT')} + ')'">
+                                    #2 — TX-2026-002 (RM 5,000.00)
+                                </option>
+                            </select>
+                        </div>
 
-                    <div class="form-group">
-                        <label for="reasonCode">Policy Adjustment Reason</label>
-                        <select id="reasonCode" name="reasonCode" class="input-field" required>
-                            <option value="POLICY_CAP">Policy Coverage Cap Applied</option>
-                            <option value="DEDUCTIBLE">Deductible / Co-insurance Deduction</option>
-                            <option value="CALC_CORRECTION">eTiqa+ Calculation Correction</option>
-                        </select>
-                    </div>
+                        <div class="col-md-3">
+                            <label for="bankTxId" class="form-label-sm">Bank Statement Record</label>
+                            <select id="bankTxId" name="bankTxId" class="form-select etiqa-input" required>
+                                <option th:each="bank : ${bankTxList}" th:value="${bank.id}"
+                                    th:text="'#' + ${bank.id} + ' — ' + ${bank.bankRef} + ' (RM ' + ${#numbers.formatDecimal(bank.debitAmount, 1, 'COMMA', 2, 'POINT')} + ')'">
+                                    #102 — MBB-88902 (RM 5,000.00)
+                                </option>
+                            </select>
+                        </div>
 
-                    <div class="form-group" style="justify-content: flex-end;">
-                        <button type="submit" class="btn btn-yellow">Confirm Adjustment</button>
+                        <div class="col-md-3">
+                            <label for="action" class="form-label-sm">Reconciliation Decision</label>
+                            <select id="action" name="action" class="form-select etiqa-input" required>
+                                <option value="RECONCILE">Mark as Reconciled (Matched)</option>
+                                <option value="DISCREPANCY">Flag Amount / Date Discrepancy</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 d-grid">
+                            <button type="submit" class="btn-etiqa justify-content-center py-2">
+                                Apply Reconciliation
+                            </button>
+                        </div>
                     </div>
                 </form>
             </div>
-        </section>
-    </main>
+
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </main>
+    </div>
+
 </body>
 
 </html>
