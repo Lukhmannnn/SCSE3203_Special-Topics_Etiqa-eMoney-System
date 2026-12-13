@@ -6,11 +6,13 @@ import java.time.LocalDateTime;
 public class PayoutTransaction {
     private Long id;
     private String referenceId;
-    private String type;   // "Payout" or "Withdrawal"
+    private String type;
     private String detail;
     private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
     private BigDecimal amount;
-    private String status; // "PENDING", "APPROVED", "CANCELLED"
+    private String status;
+    private String remarks;
 
     public PayoutTransaction() {}
 
@@ -21,6 +23,7 @@ public class PayoutTransaction {
         this.type = type;
         this.detail = detail;
         this.createdAt = createdAt;
+        this.updatedAt = createdAt;
         this.amount = amount;
         this.status = status;
     }
@@ -40,9 +43,15 @@ public class PayoutTransaction {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+
     public BigDecimal getAmount() { return amount; }
     public void setAmount(BigDecimal amount) { this.amount = amount; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public String getRemarks() { return remarks; }
+    public void setRemarks(String remarks) { this.remarks = remarks; }
 }

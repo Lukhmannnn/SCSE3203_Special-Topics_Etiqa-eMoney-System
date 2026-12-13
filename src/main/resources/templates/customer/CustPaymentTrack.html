@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head th:replace="~{fragments/layout :: head('Track Payout & Withdrawal', '/css/payout.css')}"></head>
+
+<body>
+
+    <div class="app-wrapper">
+        <!-- Left Sidebar -->
+        <aside th:replace="~{fragments/layout :: sidebar('payout')}"></aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Top Banner -->
+            <div class="etiqa-card mb-4">
+                <div class="p-4 bg-dark text-white d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3"
+                    style="border-bottom: 4px solid var(--etiqa-yellow);">
+                    <div>
+                        <span class="badge bg-warning text-dark fw-bold mb-2">TRANSACTION TRACKING</span>
+                        <h3 class="fw-bold mb-1">
+                            Tracking Reference: <span class="font-monospace text-warning"
+                                th:text="${transaction.referenceId}">TRA-001</span>
+                        </h3>
+                        <p class="text-light text-opacity-75 mb-0 small">
+                            Real-time disbursement and bank settlement status for your eTiqa+ eMoney transaction.
+                        </p>
+                    </div>
+
+                    <div>
+                        <a th:href="@{/customer/payout}" class="btn btn-outline-warning rounded-pill px-4 fw-semibold">
+                            <i class="bi bi-arrow-left me-1"></i> Back to Payout &amp; Withdrawal
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 3-Step Visual Progress Bar -->
+                <div class="p-4 bg-white">
+                    <div class="row text-center g-3">
+                        <!-- Step 1: Submitted -->
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-3 border bg-light h-100">
+                                <div class="fs-4 text-success mb-1">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                </div>
+                                <div class="fw-bold small text-uppercase">1. Request Submitted</div>
+                                <div class="text-muted small mt-1"
+                                    th:text="${#temporals.format(transaction.createdAt, 'dd MMM yyyy, hh:mm a')}">
+                                    13 Dec 2026, 10:30 AM
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Verification / Bank Clearing -->
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-3 border h-100"
+                                th:classappend="${transaction.status == 'PENDING'} ? 'border-warning bg-warning-subtle' : 'bg-light'">
+                                <div class="fs-4 mb-1"
+                                    th:classappend="${transaction.status == 'APPROVED'} ? 'text-success' : (${transaction.status == 'PENDING'} ? 'text-warning-emphasis' : 'text-danger')">
+                                    <i class="bi"
+                                        th:classappend="${transaction.status == 'APPROVED'} ? 'bi-check-circle-fill' : (${transaction.status == 'PENDING'} ? 'bi-hourglass-split' : 'bi-x-circle-fill')"></i>
+                                </div>
+                                <div class="fw-bold small text-uppercase"
+                                    th:text="${transaction.type == 'Payout'} ? '2. Claims Officer Review' : '2. Bank Clearing (DuitNow / IBG)'">
+                                    2. Claims Officer Review
+                                </div>
+                                <div class="text-muted small mt-1"
+                                    th:text="${transaction.status == 'PENDING'} ? 'In progress &mdash; awaiting verification' : (${transaction.status == 'APPROVED'} ? 'Verified &amp; cleared' : 'Halted due to cancellation')">
+                                    In progress
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Final Settlement -->
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-3 border h-100"
+                                th:classappend="${transaction.status == 'APPROVED'} ? 'border-success bg-success-subtle' : (${transaction.status == 'CANCELLED'} ? 'border-danger bg-danger-subtle' : 'bg-light')">
+                                <div class="fs-4 mb-1"
+                                    th:classappend="${transaction.status == 'APPROVED'} ? 'text-success' : (${transaction.status == 'CANCELLED'} ? 'text-danger' : 'text-muted')">
+                                    <i class="bi"
+                                        th:classappend="${transaction.status == 'APPROVED'} ? 'bi-patch-check-fill' : (${transaction.status == 'CANCELLED'} ? 'bi-slash-circle-fill' : 'bi-circle')"></i>
+                                </div>
+                                <div class="fw-bold small text-uppercase">3. Final Settlement</div>
+                                <div class="text-muted small mt-1"
+                                    th:text="${transaction.status == 'APPROVED'} ? (${transaction.updatedAt != null} ? ${#temporals.format(transaction.updatedAt, 'dd MMM yyyy, hh:mm a')} : 'Completed') : (${transaction.status == 'CANCELLED'} ? 'Request Cancelled' : 'Pending completion')">
+                                    Pending completion
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transaction Breakdown Card -->
+            <div class="etiqa-card">
+                <div class="etiqa-card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-receipt-cutoff me-2 text-warning"></i>Transaction Details</span>
+                    <span class="badge rounded-pill"
+                        th:classappend="${transaction.status == 'APPROVED'} ? 'bg-success text-white' : (${transaction.status == 'PENDING'} ? 'bg-warning text-dark' : 'bg-danger text-white')"
+                        th:text="${transaction.status}">
+                        PENDING
+                    </span>
+                </div>
+
+                <div class="p-4">
+                    <div class="row g-3 p-3 bg-light rounded-3 border">
+                        <div class="col-md-4">
+                            <small class="text-muted text-uppercase fw-semibold d-block">Reference ID</small>
+                            <span class="fw-bold font-monospace" th:text="${transaction.referenceId}">TRA-001</span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <small class="text-muted text-uppercase fw-semibold d-block">Transaction Type</small>
+                            <span class="fw-semibold" th:text="${transaction.type}">Payout</span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <small class="text-muted text-uppercase fw-semibold d-block">Amount (RM)</small>
+                            <span class="fs-5 fw-bold"
+                                th:classappend="${transaction.type == 'Payout'} ? 'text-success' : 'text-danger'"
+                                th:text="(${transaction.type == 'Payout'} ? '+ RM ' : '- RM ') + ${#numbers.formatDecimal(transaction.amount, 1, 'COMMA', 2, 'POINT')}">
+                                + RM 420.00
+                            </span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted text-uppercase fw-semibold d-block">Claim / Destination
+                                Account</small>
+                            <span class="fw-semibold" th:text="${transaction.detail}">CLM-2026-104 - Outpatient Medical
+                                Claim</span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted text-uppercase fw-semibold d-block">Submitted Timestamp</small>
+                            <span th:text="${#temporals.format(transaction.createdAt, 'dd MMM yyyy, hh:mm a')}">13 Dec
+                                2026, 10:30 AM</span>
+                        </div>
+
+                        <div class="col-12"
+                            th:if="${transaction.remarks != null and !#strings.isEmpty(transaction.remarks)}">
+                            <small class="text-muted text-uppercase fw-semibold d-block">Officer / System
+                                Remarks</small>
+                            <span class="text-dark" th:text="${transaction.remarks}">Verified and cleared for eMoney
+                                wallet credit.</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Footer -->
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a th:href="@{/customer/payout}" class="btn btn-outline-secondary rounded-pill px-4">
+                            Back to History
+                        </a>
+
+                        <form th:if="${transaction.status == 'PENDING'}"
+                            th:action="@{/customer/payout/{id}/cancel(id=${transaction.id})}" method="post" class="m-0"
+                            onsubmit="return confirm('Cancel this pending request?');">
+                            <button type="submit" class="btn btn-danger rounded-pill px-4">
+                                <i class="bi bi-x-circle me-1"></i> Cancel Pending Request
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </main>
+    </div>
+
+</body>
+
+</html>

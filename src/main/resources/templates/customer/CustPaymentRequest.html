@@ -1,63 +1,82 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>eTiqa+ eMoney | Request Claim Payout</title>
-    <link rel="stylesheet" href="../../static/css/payout.css" th:href="@{/css/payout.css}" />
-</head>
+<head th:replace="~{fragments/layout :: head('Request Claim Payout', '/css/payout.css')}"></head>
 
 <body>
-    <header>
-        <div>
-            <div>
-                eTiqa+ | eMoney Wallet | Customer
-            </div>
-            <div>
-                <a th:href="@{/customer/payout}" style="color: #ffcc00; text-decoration: none; font-weight: 600;">
-                    &larr; Back to Payout &amp; Withdrawal
-                </a>
-            </div>
-        </div>
-    </header>
 
-    <main>
-        <section>
-            <div>
-                <h3>Request Claim Payout</h3>
-                <p>Select an approved insurance claim to credit into your eMoney wallet.</p>
-            </div>
+    <div class="app-wrapper">
+        <!-- Left Sidebar -->
+        <aside th:replace="~{fragments/layout :: sidebar('payout')}"></aside>
 
-            <form th:action="@{/customer/payout/request}" method="post" style="margin-top: 1.25rem;">
-                <div class="form-group">
-                    <label for="claimId">Approved Claim Reference</label>
-                    <select id="claimId" name="claimId" class="form-control" required>
-                        <option value="" disabled selected>-- Select an Approved Claim --</option>
-                        <option th:each="claim : ${approvedClaims}"
-                                th:value="${claim.id}"
-                                th:text="${claim.claimNumber} + ' - ' + ${claim.description}">
-                            CLM-2026-108 - Motor Accident Repair Claim
-                        </option>
-                    </select>
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Top Banner -->
+            <div class="etiqa-card mb-4">
+                <div class="p-4 bg-dark text-white d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3"
+                    style="border-bottom: 4px solid var(--etiqa-yellow);">
+                    <div>
+                        <span class="badge bg-warning text-dark fw-bold mb-2">CLAIM DISBURSEMENT</span>
+                        <h3 class="fw-bold mb-1">Request Claim Payout</h3>
+                        <p class="text-light text-opacity-75 mb-0 small">
+                            Select an approved insurance claim reference to credit funds into your eTiqa+ eMoney wallet.
+                        </p>
+                    </div>
+                    <div>
+                        <a th:href="@{/customer/payout}" class="btn btn-outline-warning rounded-pill px-4 fw-semibold">
+                            <i class="bi bi-arrow-left me-1"></i> Back to Payout &amp; Withdrawal
+                        </a>
+                    </div>
                 </div>
+            </div>
 
-                <div class="form-group">
-                    <label for="payoutAmount">Payout Amount (RM)</label>
-                    <input type="number" id="payoutAmount" name="amount" class="form-control"
-                           step="0.01" min="10" placeholder="0.00" required />
+            <!-- Request Form Card -->
+            <div class="etiqa-card">
+                <div class="etiqa-card-header">
+                    <i class="bi bi-file-earmark-check me-2 text-warning"></i>Claim Payout Details
                 </div>
+                <div class="p-4">
+                    <form th:action="@{/customer/payout/request}" method="post">
+                        <div class="row g-3">
+                            <div class="col-md-7">
+                                <label for="claimId" class="form-label fw-semibold small">Approved Claim
+                                    Reference</label>
+                                <select id="claimId" name="claimId" class="form-select" required>
+                                    <option value="" disabled selected>-- Select an Approved Claim --</option>
+                                    <option th:each="claim : ${approvedClaims}" th:value="${claim.id}"
+                                        th:text="${claim.claimNumber} + ' - ' + ${claim.description}">
+                                        CLM-2026-108 - Motor Accident Repair Claim
+                                    </option>
+                                </select>
+                            </div>
 
-                <div class="modal-footer">
-                    <a th:href="@{/customer/payout}" class="btn btn-secondary"
-                       style="text-decoration: none; padding: 0.55rem 1.15rem; border-radius: 0.5rem;">
-                        Cancel
-                    </a>
-                    <button type="submit">Submit Request</button>
+                            <div class="col-md-5">
+                                <label for="payoutAmount" class="form-label fw-semibold small">Payout Amount
+                                    (RM)</label>
+                                <input type="number" id="payoutAmount" name="amount" class="form-control" step="0.01"
+                                    min="10" placeholder="0.00" required />
+                                <div class="form-text">Minimum payout request is RM 10.00.</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                            <a th:href="@{/customer/payout}" class="btn btn-outline-secondary rounded-pill px-4">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-etiqa rounded-pill px-4">
+                                <i class="bi bi-send-check me-1"></i> Submit Request
+                            </button>
+                        </div>
+                    </form>
                 </div>
-            </form>
-        </section>
-    </main>
+            </div>
+
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </main>
+    </div>
+
 </body>
 
 </html>

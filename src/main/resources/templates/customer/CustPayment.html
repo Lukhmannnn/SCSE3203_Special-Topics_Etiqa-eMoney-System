@@ -1,107 +1,147 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>eTiqa+ eMoney | Payout & Withdrawal | Customer</title>
-    <link rel="stylesheet" href="../../static/css/payout.css" th:href="@{/css/payout.css}" />
-</head>
+<head th:replace="~{fragments/layout :: head('Payout & Withdrawal', '/css/payout.css')}"></head>
 
 <body>
-    <header>
-        <div>
-            <div>
-                eTiqa+ | eMoney Wallet | Customer
-            </div>
-            <div>
-                Welcome !
-            </div>
-        </div>
-    </header>
-    <main>
-        <section>
-            <div>
-                <p>Total eMoney Balance</p>
-                <h1 th:text="'RM ' + ${#numbers.formatDecimal(walletBalance, 1,'COMMA', 2, 'POINT')}">RM 2000.00</h1>
-            </div>
-            <div>
-                <a th:href="@{/customer/payout/request}" class="btn-request">
-                    + Request Claim Payout
-                </a>
-                <a th:href="@{/customer/payout/withdraw}" class="btn-request">
-                    Withdraw Funds
-                </a>
-            </div>
-        </section>
-        <section>
-            <div>
-                <h3>Payout & Withdrawal History</h3>
-            </div>
-            <div>
-                <a th:href="@{/customer/payout(status='ALL')}"
-                    th:classappend="${currentStatus == 'ALL' or currentStatus == null} ? 'active'">All
-                </a>
-                <a th:href="@{/customer/payout(status='PENDING')}"
-                    th:classappend="${currentStatus == 'PENDING'} ? 'active'">Pending
-                </a>
-                <a th:href="@{/customer/payout(status='APPROVED')}"
-                    th:classappend="${currentStatus == 'APPROVED'} ? 'active'">Approved</a>
+
+    <div class="app-wrapper">
+        <!-- Left Sidebar -->
+        <aside th:replace="~{fragments/layout :: sidebar('payout')}"></aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Top Page Header & Prominent Wallet Balance Banner -->
+            <div class="etiqa-card mb-4">
+                <div class="p-4 bg-dark text-white d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3"
+                    style="border-bottom: 4px solid var(--etiqa-yellow);">
+                    <div>
+                        <span class="badge bg-warning text-dark fw-bold mb-2">ETIQA eMONEY WALLET</span>
+                        <h3 class="fw-bold mb-1">Claim Payout &amp; Bank Withdrawal</h3>
+                        <p class="text-light text-opacity-75 mb-0 small">
+                            Request disbursements from approved insurance claims or withdraw your eMoney wallet funds
+                            directly to your bank account.
+                        </p>
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            <a th:href="@{/customer/payout/request}"
+                                class="btn btn-warning fw-semibold rounded-pill px-4">
+                                <i class="bi bi-plus-circle me-1"></i> Request Claim Payout
+                            </a>
+                            <a th:href="@{/customer/payout/withdraw}"
+                                class="btn btn-outline-light fw-semibold rounded-pill px-4">
+                                <i class="bi bi-bank me-1"></i> Withdraw Funds
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Highlighted eMoney Balance Box -->
+                    <div class="bg-black bg-opacity-50 border border-warning rounded-3 px-4 py-3 text-md-end">
+                        <div class="text-warning small text-uppercase fw-bold">
+                            <i class="bi bi-wallet2 me-1"></i> Total eMoney Balance
+                        </div>
+                        <div class="fs-2 fw-bold text-white mt-1"
+                            th:text="'RM ' + ${#numbers.formatDecimal(walletBalance, 1, 'COMMA', 2, 'POINT')}">
+                            RM 2,000.00
+                        </div>
+                        <div class="text-success small">
+                            <i class="bi bi-check-circle-fill me-1"></i> Available for instant withdrawal
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Reference</th>
-                            <th>Details</th>
-                            <th>Date</th>
-                            <th>Amount (RM)</th>
-                            <th>Status</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:if="${#lists.isEmpty(transactions)}">
-                            <td colspan="6">
-                                No payout or Withdrawal records found
-                            </td>
-                        </tr>
+            <!-- Payout & Withdrawal History Card -->
+            <div class="etiqa-card">
+                <div
+                    class="etiqa-card-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                    <span><i class="bi bi-clock-history me-2 text-warning"></i>Payout &amp; Withdrawal History</span>
 
-                        <tr th:each="tx:${transactions}">
-                            <td class="mono" th:text="${tx.referenceId}">TRA-001</td>
-                            <td>
-                                <div th:text="${tx.type}">Withdrawal</div>
-                                <div th:text="${tx.detail}">-</div>
-                            </td>
-                            <td th:text="${#temporals.format(tx.createdAt, 'dd MMM yyyy')}">04 Dec 2026</td>
-                            <td th:class="${tx.type == 'Payout'} ? 'text-positive' : 'text-negative'"
-                                th:text="(${tx.type == 'Payout'} ? '+ ' : '- ') + ${#numbers.formatDecimal(tx.amount,1, 'COMMA', 2, 'POINT')}">
-                                -350
-                            </td>
-                            <td>
-                                <span th:classappend="'badge-' + ${tx.status}" th:text="${tx.status}">
-                                    PENDING
-                                </span>
-                            </td>
-                            <td>
-                                <a th:href="@{/customer/payout/{id}(id=${tx.id})}">
-                                    Track
-                                </a>
+                    <!-- Status Filter Pills -->
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Filter payout status">
+                        <a th:href="@{/customer/payout(status='ALL')}" class="btn"
+                            th:classappend="${currentStatus == 'ALL' or currentStatus == null} ? 'btn-warning text-dark fw-bold' : 'btn-outline-light'">
+                            All
+                        </a>
+                        <a th:href="@{/customer/payout(status='PENDING')}" class="btn"
+                            th:classappend="${currentStatus == 'PENDING'} ? 'btn-warning text-dark fw-bold' : 'btn-outline-light'">
+                            Pending
+                        </a>
+                        <a th:href="@{/customer/payout(status='APPROVED')}" class="btn"
+                            th:classappend="${currentStatus == 'APPROVED'} ? 'btn-warning text-dark fw-bold' : 'btn-outline-light'">
+                            Approved
+                        </a>
+                    </div>
+                </div>
 
-                                <form th:if="${tx.status == 'PENDING'}"
-                                    th:action="@{/customer/payout/{id}/cancel(id=${tx.id})}" method="post"
-                                    onsubmit="return confirm('Cancel this pending request?');">
-                                    <button type="submit">Cancel</button>
-                                </form>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 portfolio-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Reference</th>
+                                <th>Details</th>
+                                <th>Date</th>
+                                <th>Amount (RM)</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(transactions)}">
+                                <td colspan="6" class="text-center py-4 text-muted">
+                                    No payout or withdrawal records found.
+                                </td>
+                            </tr>
+
+                            <tr th:each="tx : ${transactions}">
+                                <td>
+                                    <span class="fw-bold font-monospace" th:text="${tx.referenceId}">TRA-001</span>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold" th:text="${tx.type}">Withdrawal</div>
+                                    <small class="text-muted" th:text="${tx.detail}">-</small>
+                                </td>
+                                <td th:text="${#temporals.format(tx.createdAt, 'dd MMM yyyy')}">04 Dec 2026</td>
+                                <td class="fw-bold"
+                                    th:classappend="${tx.type == 'Payout'} ? 'text-success' : 'text-danger'"
+                                    th:text="(${tx.type == 'Payout'} ? '+ ' : '- ') + ${#numbers.formatDecimal(tx.amount, 1, 'COMMA', 2, 'POINT')}">
+                                    - 350.00
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill"
+                                        th:classappend="${tx.status == 'APPROVED'} ? 'bg-success-subtle text-success' : (${tx.status == 'PENDING'} ? 'bg-warning-subtle text-warning-emphasis' : 'bg-danger-subtle text-danger')"
+                                        th:text="${tx.status}">
+                                        PENDING
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <a th:href="@{/customer/payout/{id}(id=${tx.id})}"
+                                            class="btn btn-sm btn-outline-dark rounded-pill px-3">
+                                            Track
+                                        </a>
+
+                                        <form th:if="${tx.status == 'PENDING'}"
+                                            th:action="@{/customer/payout/{id}/cancel(id=${tx.id})}" method="post"
+                                            class="m-0" onsubmit="return confirm('Cancel this pending request?');">
+                                            <button type="submit"
+                                                class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                                Cancel
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
-        </section>
 
-    </main>
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </main>
+    </div>
+
 </body>
 
 </html>

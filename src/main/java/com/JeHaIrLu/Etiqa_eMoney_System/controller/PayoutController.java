@@ -1,29 +1,28 @@
 package com.JeHaIrLu.Etiqa_eMoney_System.controller;
 
-import com.JeHaIrLu.Etiqa_eMoney_System.service.CustomerPayoutService;
+import java.math.BigDecimal;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.math.BigDecimal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-
+import com.JeHaIrLu.Etiqa_eMoney_System.domain.OfficerPayout;
+import com.JeHaIrLu.Etiqa_eMoney_System.service.PayoutService;
 
 @Controller
-@RequestMapping("/customer/payout")
-public class CustomerPayoutController {
+public class PayoutController {
 
-    private final CustomerPayoutService payoutService;
+    private final PayoutService payoutService;
 
-    public CustomerPayoutController(CustomerPayoutService payoutService) {
+    public PayoutController(PayoutService payoutService) {
         this.payoutService = payoutService;
     }
 
-    // 1. Main Customer Payout & Withdrawal Page
-    // Matches: http://localhost:8080/customer/payout and filter tabs (?status=ALL|PENDING|APPROVED)
-    @GetMapping
+    @GetMapping("/customer/payout")
     public String showCustomerPayoutPage(
             @RequestParam(defaultValue = "ALL") String status,
             Model model) {
@@ -37,15 +36,13 @@ public class CustomerPayoutController {
         return "customer/CustPayment";
     }
 
-    // 2. Request Claim Payout Page & Form Submission
-    // Matches: th:href="@{/customer/payout/request}" and th:action="@{/customer/payout/request}"
-    @GetMapping("/request")
+    @GetMapping("/customer/payout/request")
     public String showRequestPayoutForm(Model model) {
         model.addAttribute("approvedClaims", payoutService.getApprovedClaims());
         return "customer/CustPaymentRequest";
     }
 
-    @PostMapping("/request")
+    @PostMapping("/customer/payout/request")
     public String requestClaimPayout(
             @RequestParam Long claimId,
             @RequestParam BigDecimal amount,
@@ -59,16 +56,14 @@ public class CustomerPayoutController {
         return "redirect:/customer/payout";
     }
 
-    // 3. Bank Withdrawal Page & Form Submission
-    // Matches: th:href="@{/customer/payout/withdraw}" and th:action="@{/customer/payout/withdraw}"
-    @GetMapping("/withdraw")
+    @GetMapping("/customer/payout/withdraw")
     public String showWithdrawForm(Model model) {
         model.addAttribute("walletBalance", payoutService.getWalletBalance());
         model.addAttribute("linkedBanks", payoutService.getLinkedBanks());
-        return "customer/CustWithdraw";
+        return "customer/CustPaymentWithdrawal";
     }
 
-    @PostMapping("/withdraw")
+    @PostMapping("/customer/payout/withdraw")
     public String withdrawFunds(
             @RequestParam Long bankAccountId,
             @RequestParam BigDecimal amount,
@@ -82,23 +77,18 @@ public class CustomerPayoutController {
         return "redirect:/customer/payout";
     }
 
-    // 4. Track Transaction Details
-    // Matches: th:href="@{/customer/payout/{id}(id=${tx.id})}"
-    // Numeric regex {id:\d+} prevents non-numeric paths (like /request or /withdraw) from causing 400 errors
-    @GetMapping("/{id:\\d+}")
+    @GetMapping("/customer/payout/{id:\\d+}")
     public String trackTransaction(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
         try {
             model.addAttribute("transaction", payoutService.getTransactionById(id));
-            return "customer/CustTrackPayment";
+            return "customer/CustPaymentTrack";
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/customer/payout";
         }
     }
 
-    // 5. Cancel Pending Request
-    // Matches: th:action="@{/customer/payout/{id}/cancel(id=${tx.id})}"
-    @PostMapping("/{id:\\d+}/cancel")
+    @PostMapping("/customer/payout/{id:\\d+}/cancel")
     public String cancelRequest(
             @PathVariable Long id,
             RedirectAttributes redirectAttributes) {
@@ -109,5 +99,44 @@ public class CustomerPayoutController {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
         return "redirect:/customer/payout";
+    }
+
+    //This is the claims officer section
+    @GetMapping("/officer/payouts")
+    public String showOfficerPayoutQueue(
+            @RequestParam(defaultValue = "PENDING") String status,
+            @RequestParam(required = false) String keyword,
+            Model model) {
+
+        model.addAttribute("payouts", payoutService.searchPayouts(status, keyword));
+        model.addAttribute("currentStatus", status.toUpperCase());
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("pendingCount", payoutService.getPendingCount());
+        model.addAttribute("pendingVolume", payoutService.getPendingVolume());
+        model.addAttribute("approvedTodayCount", payoutService.getApprovedTodayCount());
+
+        return "officer/ClaimOfficerPayment";
+    }
+
+    @GetMapping("/officer/payouts/{id:\\d+}/approve")
+    public String showApprovePayoutPage(@PathVariable Long id, Model model) {
+        model.addAttribute("payout", payoutService.getPayoutById(id));
+        return "officer/ClaimOfficerApprove";
+    }
+
+    @PostMapping("/officer/payouts/{id:\\d+}/approve")
+    public String approvePayout(
+            @PathVariable Long id,
+            @RequestParam(required = false) String remarks,
+            RedirectAttributes redirectAttributes) {
+
+        OfficerPayout payout = payoutService.getPayoutById(id);
+        payoutService.approvePayout(id, remarks);
+
+        redirectAttributes.addFlashAttribute(
+                "successMessage",
+                "Payout " + payout.getReferenceId() + " approved and credited to customer eMoney wallet.");
+
+        return "redirect:/officer/payouts";
     }
 }
