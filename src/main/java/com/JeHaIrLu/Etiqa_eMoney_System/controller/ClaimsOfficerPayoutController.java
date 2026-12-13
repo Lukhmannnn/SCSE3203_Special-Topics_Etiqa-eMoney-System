@@ -1,5 +1,7 @@
 package com.JeHaIrLu.Etiqa_eMoney_System.controller;
 
+import java.math.BigDecimal;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +24,7 @@ public class ClaimsOfficerPayoutController {
         this.officerPayoutService = officerPayoutService;
     }
 
-    // Use Case 1: View, Filter & Search Claim Payout Queue
+    // Unified Claim & Payout Queue
     @GetMapping
     public String showOfficerPayoutQueue(
             @RequestParam(defaultValue = "PENDING") String status,
@@ -39,26 +41,37 @@ public class ClaimsOfficerPayoutController {
         return "officer/ClaimOfficerPayment";
     }
 
-    // Use Case 2 (GET): Open Dedicated Review & Approve Page
-    @GetMapping("/{id:\\d+}/approve")
-    public String showApprovePayoutPage(@PathVariable Long id, Model model) {
-        model.addAttribute("payout", officerPayoutService.getPayoutById(id));
-        return "officer/ClaimOfficerApprove";
-    }
-
-    // Use Case 2 (POST): Confirm Payout Approval
+    // Approve Claim & Credit Payout
     @PostMapping("/{id:\\d+}/approve")
     public String approvePayout(
             @PathVariable Long id,
+            @RequestParam(required = false) BigDecimal approvedAmount,
             @RequestParam(required = false) String remarks,
             RedirectAttributes redirectAttributes) {
 
         OfficerPayout payout = officerPayoutService.getPayoutById(id);
-        officerPayoutService.approvePayout(id, remarks);
+        officerPayoutService.approvePayout(id, approvedAmount, remarks);
 
         redirectAttributes.addFlashAttribute(
-                "successMessage",
-                "Payout " + payout.getReferenceId() + " approved and credited to customer eMoney wallet.");
+                "successMsg",
+                "Claim " + payout.getClaimNumber() + " (" + payout.getReferenceId() + ") approved and credited to customer eMoney wallet.");
+
+        return "redirect:/officer/payouts";
+    }
+
+    // Reject Claim
+    @PostMapping("/{id:\\d+}/reject")
+    public String rejectPayout(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "Policy limit exceeded") String reason,
+            RedirectAttributes redirectAttributes) {
+
+        OfficerPayout payout = officerPayoutService.getPayoutById(id);
+        officerPayoutService.rejectPayout(id, reason);
+
+        redirectAttributes.addFlashAttribute(
+                "errorMsg",
+                "Claim " + payout.getClaimNumber() + " (" + payout.getReferenceId() + ") has been rejected.");
 
         return "redirect:/officer/payouts";
     }

@@ -8,11 +8,13 @@ public class OfficerPayout {
     private String referenceId;
     private String customerName;
     private String customerIc;
+    private String claimId;          // Links back to Claim.id in ClaimsService
     private String claimNumber;
+    private String claimType;        // e.g., Medical, Travel, Accident
     private String claimDescription;
     private LocalDateTime createdAt;
     private BigDecimal amount;
-    private String status; // "PENDING" or "APPROVED"
+    private String status;           // "PENDING", "APPROVED", or "REJECTED"
     private String officerRemarks;
     private LocalDateTime approvedAt;
 
@@ -44,8 +46,14 @@ public class OfficerPayout {
     public String getCustomerIc() { return customerIc; }
     public void setCustomerIc(String customerIc) { this.customerIc = customerIc; }
 
+    public String getClaimId() { return claimId; }
+    public void setClaimId(String claimId) { this.claimId = claimId; }
+
     public String getClaimNumber() { return claimNumber; }
     public void setClaimNumber(String claimNumber) { this.claimNumber = claimNumber; }
+
+    public String getClaimType() { return claimType; }
+    public void setClaimType(String claimType) { this.claimType = claimType; }
 
     public String getClaimDescription() { return claimDescription; }
     public void setClaimDescription(String claimDescription) { this.claimDescription = claimDescription; }
