@@ -33,7 +33,6 @@
                 <i class="bi bi-house-door-fill me-2"></i> Home
             </a>
 
-            <!-- Added Claims Link for Customer -->
             <a class="sidebar-link"
                th:classappend="${activeTab == 'claims'} ? 'active' : ''"
                th:href="@{/customer/claims}">
@@ -60,22 +59,15 @@
 
             <div class="sidebar-section-label mt-4">ADMINISTRATION</div>
 
-            <!-- Added Claims Officer Link for Admin -->
-            <a class="sidebar-link"
-               th:classappend="${activeTab == 'officerClaims'} ? 'active' : ''"
-               th:href="@{/officer/claims}">
-                <i class="bi bi-file-check-fill me-2"></i> Claims Approval
-            </a>
-
             <a class="sidebar-link"
                th:classappend="${activeTab == 'paymentOfficer'} ? 'active' : ''"
-               th:href="@{/payment/officer}">
+               th:href="@{/officer/payouts}">
                 <i class="bi bi-shield-check me-2"></i> Claim Officer Portal
             </a>
 
             <a class="sidebar-link"
-            th:classappend="${activeTab == 'officer'} ? 'active' : ''"
-            th:href="@{/reinvestment/officer/analysis}">
+               th:classappend="${activeTab == 'officer'} ? 'active' : ''"
+               th:href="@{/reinvestment/officer/analysis}">
                 <i class="bi bi-pie-chart-fill me-2"></i> Reinvestment Analysis
             </a>
 
