@@ -24,7 +24,7 @@ public class HomeController {
 
     @GetMapping("/payment/customer")
     public String customerPayment() {
-        return "customer/CustPayment";
+        return "redirect:/customer/payout";
     }
 
     @GetMapping("/payment/officer")
