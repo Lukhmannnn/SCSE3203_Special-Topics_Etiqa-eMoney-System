@@ -15,7 +15,7 @@
                 eTiqa+ | eMoney Wallet | Customer
             </div>
             <div>
-                <a th:href="@{/emoney/payouts}" style="color: #ffcc00; text-decoration: none; font-weight: 600;">
+                <a th:href="@{/customer/payout}" style="color: #ffcc00; text-decoration: none; font-weight: 600;">
                     &larr; Back to Payout &amp; Withdrawal
                 </a>
             </div>
@@ -29,7 +29,7 @@
                 <p>Select an approved insurance claim to credit into your eMoney wallet.</p>
             </div>
 
-            <form th:action="@{/emoney/payouts/request}" method="post" style="margin-top: 1.25rem;">
+            <form th:action="@{/customer/payout/request}" method="post" style="margin-top: 1.25rem;">
                 <div class="form-group">
                     <label for="claimId">Approved Claim Reference</label>
                     <select id="claimId" name="claimId" class="form-control" required>
@@ -49,7 +49,7 @@
                 </div>
 
                 <div class="modal-footer">
-                    <a th:href="@{/emoney/payouts}" class="btn btn-secondary"
+                    <a th:href="@{/customer/payout}" class="btn btn-secondary"
                        style="text-decoration: none; padding: 0.55rem 1.15rem; border-radius: 0.5rem;">
                         Cancel
                     </a>
