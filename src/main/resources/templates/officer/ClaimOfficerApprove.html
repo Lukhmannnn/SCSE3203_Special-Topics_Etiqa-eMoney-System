@@ -1,69 +1,81 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>eTiqa+ eMoney | Review &amp; Approve Payout | Claims Officer</title>
-    <link rel="stylesheet" href="../../static/css/payout.css" th:href="@{/css/payout.css}" />
-</head>
+<head th:replace="~{fragments/layout :: head('Claims Approval', '/css/claims.css')}"></head>
 
 <body>
-    <header>
-        <div>
-            <div>
-                eTiqa+ | eMoney Wallet | Claims Officer
-            </div>
-            <div>
-                <a th:href="@{/officer/payouts}">&larr; Back to Approval Queue</a>
-            </div>
-        </div>
-    </header>
+    <div class="d-flex">
+        <!-- Sidebar Fragment passing 'officerClaims' as activeTab -->
+        <aside th:replace="~{fragments/layout :: sidebar('officerClaims')}"></aside>
 
-    <main>
-        <section>
-            <div>
-                <h3>Review and Approve Payout</h3>
-                <p>Verify claim settlement details before crediting the customer's eMoney wallet.</p>
-            </div>
+        <!-- Main Content -->
+        <main class="flex-grow-1 p-4 bg-light" style="min-height: 100vh;">
+            <div class="container-fluid">
 
-            <div class="detail-summary">
-                <div><strong>Payout Reference:</strong> <span th:text="${payout.referenceId}">PAY-001</span></div>
-                <div><strong>Customer Name:</strong> <span th:text="${payout.customerName}">Sarah</span></div>
-                <div><strong>Customer IC:</strong> <span th:text="${payout.customerIc}">011111-12-2222</span></div>
-                <div>
-                    <strong>Approved Claim:</strong>
-                    <span th:text="${payout.claimNumber + ' - ' + payout.claimDescription}">
-                        CLAIM-001 - Motor Insurance Claim
-                    </span>
-                </div>
-                <div>
-                    <strong>Submitted Date:</strong>
-                    <span th:text="${#temporals.format(payout.createdAt, 'dd MMM yyyy')}">04 Dec 2026</span>
-                </div>
-                <div>
-                    <strong>Payout Amount:</strong>
-                    <span>RM <strong th:text="${#numbers.formatDecimal(payout.amount, 1, 'COMMA', 2, 'POINT')}">500.00</strong></span>
-                </div>
-            </div>
+                <div th:replace="~{fragments/layout :: alerts}"></div>
 
-            <form th:action="@{/officer/payouts/{id}/approve(id=${payout.id})}" method="post">
-                <div class="form-group">
-                    <label for="remarks">Verification Remarks (Optional)</label>
-                    <textarea id="remarks" name="remarks" rows="3" class="form-control"
-                              placeholder="e.g., Claim settlement verified and cleared for eMoney wallet credit."></textarea>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-1">Claims Approval Portal</h2>
+                        <p class="text-muted small">Review customer claim requests and grant approvals or rejections.</p>
+                    </div>
                 </div>
 
-                <div class="modal-footer">
-                    <a th:href="@{/officer/payouts}" class="btn btn-secondary">Cancel</a>
-                    <button type="submit" class="btn btn-approve"
-                            onclick="return confirm('Confirm approval of this payout?');">
-                        Approve Payout
-                    </button>
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3 border-0">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-file-check-fill me-2 text-warning"></i>Pending & Processed Claims</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">Claim Ref</th>
+                                        <th>Customer</th>
+                                        <th>Type</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th class="text-end pe-4">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:if="${#lists.isEmpty(claims)}">
+                                        <td colspan="6" class="text-center text-muted py-4">No claims recorded in system yet.</td>
+                                    </tr>
+                                    <tr th:each="c : ${claims}">
+                                        <td class="ps-3 fw-bold" th:text="${c.claimNumber}">CLM-123456</td>
+                                        <td th:text="${c.customerName}">John Doe</td>
+                                        <td th:text="${c.claimType}">Medical</td>
+                                        <td class="fw-semibold" th:text="'RM ' + ${#numbers.formatDecimal(c.claimAmount, 1, 'COMMA', 2, 'POINT')}">RM 250.00</td>
+                                        <td>
+                                            <span th:if="${c.status.name() == 'SUBMITTED'}" class="badge bg-info text-dark">SUBMITTED</span>
+                                            <span th:if="${c.status.name() == 'APPROVED'}" class="badge bg-success">APPROVED</span>
+                                            <span th:if="${c.status.name() == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <div th:if="${c.status.name() == 'SUBMITTED'}" class="d-inline-flex gap-2">
+                                                <form th:action="@{/officer/claims/{id}/approve(id=${c.id})}" method="post">
+                                                    <input type="hidden" name="approvedAmount" th:value="${c.claimAmount}" />
+                                                    <button type="submit" class="btn btn-sm btn-success fw-semibold">Approve</button>
+                                                </form>
+                                                <form th:action="@{/officer/claims/{id}/reject(id=${c.id})}" method="post">
+                                                    <input type="hidden" name="reason" value="Policy limit exceeded" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold">Reject</button>
+                                                </form>
+                                            </div>
+                                            <span th:if="${c.status.name() != 'SUBMITTED'}" class="text-muted small">Processed</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
-            </form>
-        </section>
-    </main>
+
+            </div>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
 </body>
-
 </html>
