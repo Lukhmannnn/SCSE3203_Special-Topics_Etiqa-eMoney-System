@@ -55,9 +55,9 @@ public class PayoutService {
                 new PayoutApproved(2L, "CLM-2026-112", "Dental & Optical Benefit Claim", new BigDecimal("300.00")));
 
         // Customer Linked Bank Accounts
-        linkedBanks.add(new PayoutBank(1L, "Maybank", "**** 4821", "Jeremy Geafri"));
-        linkedBanks.add(new PayoutBank(2L, "CIMB Bank", "**** 9034", "Jeremy Geafri"));
-        linkedBanks.add(new PayoutBank(3L, "Public Bank", "**** 6712", "Jeremy Geafri"));
+        linkedBanks.add(new PayoutBank(1L, "Maybank", "**** 4821", "Sarah"));
+        linkedBanks.add(new PayoutBank(2L, "CIMB Bank", "**** 9034", "Sarah"));
+        linkedBanks.add(new PayoutBank(3L, "Public Bank", "**** 6712", "SARAH"));
 
         // Claims Officer Queue
         officerPayouts.add(new OfficerPayout(

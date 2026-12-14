@@ -1,149 +1,184 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 
-<head th:replace="~{fragments/layout :: head('Claim Officer Portal', '/css/claims.css')}"></head>
+<head th:replace="~{fragments/layout :: head('Claim Officer Portal', '/css/payout.css')}"></head>
 
 <body>
-<div class="app-wrapper">
-    <!-- Left Sidebar (highlights 'Claim Officer Portal') -->
-    <aside th:replace="~{fragments/layout :: sidebar('paymentOfficer')}"></aside>
+    <div class="app-wrapper">
+        <aside th:replace="~{fragments/layout :: sidebar('paymentOfficer')}"></aside>
 
-    <!-- Main Content -->
-    <main class="main-content">
-        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <main class="main-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
 
-        <!-- Page Header -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h2 class="fw-bold mb-1">Claim Officer Portal</h2>
-                <p class="text-muted small mb-0">Review submitted claims, approve disbursements to customer eMoney wallets, or reject ineligible claims.</p>
-            </div>
-        </div>
-
-        <!-- KPI Summary Cards -->
-        <div class="row g-3 mb-4">
-            <div class="col-md-4">
-                <div class="etiqa-card p-3 border-start border-4 border-warning">
-                    <div class="small text-muted fw-semibold text-uppercase">Pending Requests</div>
-                    <div class="fs-3 fw-bold my-1" th:text="${pendingCount} + ' Requests'">3 Requests</div>
-                    <div class="small text-muted">Awaiting officer review & approval</div>
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">Claim Officer Portal</h2>
+                    <p class="text-muted small mb-0">
+                        Review submitted claims, approve disbursements to customer eMoney wallets, or reject ineligible
+                        claims.
+                    </p>
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="etiqa-card p-3 border-start border-4 border-dark">
-                    <div class="small text-muted fw-semibold text-uppercase">Pending Payout Volume</div>
-                    <div class="fs-3 fw-bold my-1" th:text="'RM ' + ${#numbers.formatDecimal(pendingVolume, 1, 'COMMA', 2, 'POINT')}">RM 2,600.00</div>
-                    <div class="small text-muted">Total value awaiting disbursement</div>
+
+            <!-- KPI Summary Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="etiqa-card p-3 border-start border-4 border-warning h-100">
+                        <div class="small text-muted fw-semibold text-uppercase">Pending Requests</div>
+                        <div class="fs-3 fw-bold my-1" th:text="${pendingCount} + ' Requests'">3 Requests</div>
+                        <div class="small text-muted">Awaiting officer review &amp; approval</div>
+                    </div>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="etiqa-card p-3 border-start border-4 border-success">
-                    <div class="small text-muted fw-semibold text-uppercase">Approved Today</div>
-                    <div class="fs-3 fw-bold my-1 text-success" th:text="${approvedTodayCount} + ' Payouts'">1 Payouts</div>
-                    <div class="small text-muted">Credited to customer eMoney wallets</div>
+                <div class="col-md-4">
+                    <div class="etiqa-card p-3 border-start border-4 border-dark h-100">
+                        <div class="small text-muted fw-semibold text-uppercase">Pending Payout Volume</div>
+                        <div class="fs-3 fw-bold my-1"
+                            th:text="'RM ' + ${#numbers.formatDecimal(pendingVolume, 1, 'COMMA', 2, 'POINT')}">
+                            RM 2,600.00
+                        </div>
+                        <div class="small text-muted">Total value awaiting disbursement</div>
+                    </div>
                 </div>
-            </div>
-        </div>
-
-        <!-- Unified Claims & Payout Queue -->
-        <div class="etiqa-card">
-            <div class="etiqa-card-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-                <span><i class="bi bi-shield-check me-2 text-warning"></i>Claim Approval & Payout Queue</span>
-
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <!-- Search Form -->
-                    <form th:action="@{/officer/payouts}" method="get" class="d-flex gap-1">
-                        <input type="hidden" name="status" th:value="${currentStatus != null ? currentStatus : 'PENDING'}" />
-                        <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="Search Ref, Claim, Name..." />
-                        <button type="submit" class="btn btn-sm btn-dark">Search</button>
-                    </form>
-
-                    <!-- Status Filter Tabs -->
-                    <div class="btn-group btn-group-sm" role="group">
-                        <a th:href="@{/officer/payouts(status='PENDING', keyword=${keyword})}"
-                           class="btn"
-                           th:classappend="${currentStatus == 'PENDING' or currentStatus == null} ? 'btn-warning fw-bold' : 'btn-outline-secondary'">PENDING</a>
-                        <a th:href="@{/officer/payouts(status='APPROVED', keyword=${keyword})}"
-                           class="btn"
-                           th:classappend="${currentStatus == 'APPROVED'} ? 'btn-success fw-bold' : 'btn-outline-secondary'">APPROVED</a>
-                        <a th:href="@{/officer/payouts(status='REJECTED', keyword=${keyword})}"
-                           class="btn"
-                           th:classappend="${currentStatus == 'REJECTED'} ? 'btn-danger fw-bold' : 'btn-outline-secondary'">REJECTED</a>
-                        <a th:href="@{/officer/payouts(status='ALL', keyword=${keyword})}"
-                           class="btn"
-                           th:classappend="${currentStatus == 'ALL'} ? 'btn-dark fw-bold' : 'btn-outline-secondary'">ALL</a>
+                <div class="col-md-4">
+                    <div class="etiqa-card p-3 border-start border-4 border-success h-100">
+                        <div class="small text-muted fw-semibold text-uppercase">Approved Today</div>
+                        <div class="fs-3 fw-bold my-1 text-success" th:text="${approvedTodayCount} + ' Payouts'">1
+                            Payouts</div>
+                        <div class="small text-muted">Credited to customer eMoney wallets</div>
                     </div>
                 </div>
             </div>
 
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th class="ps-3">Payout Ref</th>
-                            <th>Customer</th>
-                            <th>Claim Details</th>
-                            <th>Submitted Date</th>
-                            <th>Amount (RM)</th>
-                            <th>Status</th>
-                            <th class="text-end pe-4">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:if="${#lists.isEmpty(payouts)}">
-                            <td colspan="7" class="text-center text-muted py-4">
-                                No claim or payout requests found for the selected filter.
-                            </td>
-                        </tr>
+            <div class="etiqa-card">
+                <div
+                    class="etiqa-card-header d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3">
+                    <span><i class="bi bi-shield-check me-2 text-warning"></i>Claim Approval &amp; Payout Queue</span>
 
-                        <tr th:each="payout : ${payouts}">
-                            <td class="ps-3 fw-bold" th:text="${payout.referenceId}">PAY-001</td>
-                            <td>
-                                <div class="fw-semibold" th:text="${payout.customerName}">Sarah Binti Ahmad</div>
-                                <div class="small text-muted" th:text="${payout.customerIc}">011111-12-2222</div>
-                            </td>
-                            <td>
-                                <div class="fw-semibold">
-                                    <span th:text="${payout.claimNumber}">CLAIM-001</span>
-                                    <span th:if="${payout.claimType != null}" class="badge bg-secondary-subtle text-dark ms-1" th:text="${payout.claimType}">Motor</span>
-                                </div>
-                                <div class="small text-muted" th:text="${payout.claimDescription}">Motor Insurance Claim</div>
-                            </td>
-                            <td class="small" th:text="${#temporals.format(payout.createdAt, 'dd MMM yyyy, HH:mm')}">04 Dec 2026</td>
-                            <td class="fw-bold" th:text="'RM ' + ${#numbers.formatDecimal(payout.amount, 1, 'COMMA', 2, 'POINT')}">RM 500.00</td>
-                            <td>
-                                <span th:if="${payout.status == 'PENDING'}" class="badge bg-warning text-dark">PENDING</span>
-                                <span th:if="${payout.status == 'APPROVED'}" class="badge bg-success">APPROVED</span>
-                                <span th:if="${payout.status == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
-                            </td>
-                            <td class="text-end pe-4">
-                                <div th:if="${payout.status == 'PENDING'}" class="d-inline-flex gap-2">
-                                    <form th:action="@{/officer/payouts/{id}/approve(id=${payout.id})}" method="post">
-                                        <input type="hidden" name="approvedAmount" th:value="${payout.amount}" />
-                                        <input type="hidden" name="remarks" value="Verified and approved by Claims Officer." />
-                                        <button type="submit" class="btn btn-sm btn-success fw-semibold">
-                                            <i class="bi bi-check-circle me-1"></i>Approve
-                                        </button>
-                                    </form>
-                                    <form th:action="@{/officer/payouts/{id}/reject(id=${payout.id})}" method="post">
-                                        <input type="hidden" name="reason" value="Policy limit exceeded" />
-                                        <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold">
-                                            <i class="bi bi-x-circle me-1"></i>Reject
-                                        </button>
-                                    </form>
-                                </div>
-                                <div th:if="${payout.status != 'PENDING'}" class="small text-muted">
-                                    <span th:text="${payout.officerRemarks != null ? payout.officerRemarks : 'Processed'}">Processed</span>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <!-- Search Form -->
+                        <form th:action="@{/officer/payouts}" method="get" class="d-flex gap-1 m-0">
+                            <input type="hidden" name="status"
+                                th:value="${currentStatus != null ? currentStatus : 'PENDING'}" />
+                            <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm"
+                                placeholder="Search Ref, Claim, Name..." />
+                            <button type="submit" class="btn btn-sm btn-warning text-dark fw-semibold px-3">
+                                Search
+                            </button>
+                        </form>
+
+                        <!-- Status Filter Tabs -->
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Status Filter">
+                            <a th:href="@{/officer/payouts(status='PENDING', keyword=${keyword})}" class="btn"
+                                th:classappend="${currentStatus == 'PENDING' or currentStatus == null} ? 'btn-warning text-dark fw-bold' : 'btn-outline-light'">
+                                PENDING
+                            </a>
+                            <a th:href="@{/officer/payouts(status='APPROVED', keyword=${keyword})}" class="btn"
+                                th:classappend="${currentStatus == 'APPROVED'} ? 'btn-success fw-bold' : 'btn-outline-light'">
+                                APPROVED
+                            </a>
+                            <a th:href="@{/officer/payouts(status='REJECTED', keyword=${keyword})}" class="btn"
+                                th:classappend="${currentStatus == 'REJECTED'} ? 'btn-danger fw-bold' : 'btn-outline-light'">
+                                REJECTED
+                            </a>
+                            <a th:href="@{/officer/payouts(status='ALL', keyword=${keyword})}" class="btn"
+                                th:classappend="${currentStatus == 'ALL'} ? 'btn-light text-dark fw-bold' : 'btn-outline-light'">
+                                ALL
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 portfolio-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Payout Ref</th>
+                                <th>Customer</th>
+                                <th>Claim Details</th>
+                                <th>Submitted Date</th>
+                                <th>Amount (RM)</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(payouts)}">
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    No claim or payout requests found for the selected filter.
+                                </td>
+                            </tr>
+
+                            <tr th:each="payout : ${payouts}">
+                                <td class="ps-3 fw-bold font-monospace" th:text="${payout.referenceId}">PAY-001</td>
+                                <td>
+                                    <div class="fw-semibold" th:text="${payout.customerName}">Sarah Binti Ahmad</div>
+                                    <div class="small text-muted" th:text="${payout.customerIc}">011111-12-2222</div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">
+                                        <span th:text="${payout.claimNumber}">CLAIM-001</span>
+                                        <span th:if="${payout.claimType != null}"
+                                            class="badge bg-secondary-subtle text-dark ms-1"
+                                            th:text="${payout.claimType}">Motor</span>
+                                    </div>
+                                    <div class="small text-muted" th:text="${payout.claimDescription}">Motor Insurance
+                                        Claim</div>
+                                </td>
+                                <td class="small"
+                                    th:text="${#temporals.format(payout.createdAt, 'dd MMM yyyy, HH:mm')}">04 Dec 2026
+                                </td>
+                                <td class="fw-bold"
+                                    th:text="'RM ' + ${#numbers.formatDecimal(payout.amount, 1, 'COMMA', 2, 'POINT')}">
+                                    RM 500.00
+                                </td>
+                                <td>
+                                    <span th:if="${payout.status == 'PENDING'}"
+                                        class="badge rounded-pill bg-warning text-dark">PENDING</span>
+                                    <span th:if="${payout.status == 'APPROVED'}"
+                                        class="badge rounded-pill bg-success">APPROVED</span>
+                                    <span th:if="${payout.status == 'REJECTED'}"
+                                        class="badge rounded-pill bg-danger">REJECTED</span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div th:if="${payout.status == 'PENDING'}"
+                                        class="d-inline-flex align-items-center gap-2">
+
+                                        <!-- Quick Inline Approve -->
+                                        <form th:action="@{/officer/payouts/{id}/approve(id=${payout.id})}"
+                                            method="post" class="m-0"
+                                            onsubmit="return confirm('Approve this payout and credit customer eMoney wallet?');">
+                                            <input type="hidden" name="approvedAmount" th:value="${payout.amount}" />
+                                            <input type="hidden" name="remarks"
+                                                value="Verified and approved by Claims Officer." />
+                                            <button type="submit" class="btn btn-sm btn-success fw-semibold">
+                                                <i class="bi bi-check-circle me-1"></i>Approve
+                                            </button>
+                                        </form>
+
+                                        <!-- Quick Inline Reject -->
+                                        <form th:action="@{/officer/payouts/{id}/reject(id=${payout.id})}" method="post"
+                                            class="m-0" onsubmit="return confirm('Reject this payout request?');">
+                                            <input type="hidden" name="reason" value="Policy limit exceeded" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold">
+                                                <i class="bi bi-x-circle me-1"></i>Reject
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                    <div th:if="${payout.status != 'PENDING'}" class="small text-muted">
+                                        <span
+                                            th:text="${payout.officerRemarks != null ? payout.officerRemarks : 'Processed'}">Processed</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
-        </div>
 
-        <div th:replace="~{fragments/layout :: footer}"></div>
-    </main>
-</div>
+            <div th:replace="~{fragments/layout :: footer}"></div>
+        </main>
+    </div>
 </body>
+
 </html>
