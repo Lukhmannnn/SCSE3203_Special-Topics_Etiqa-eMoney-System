@@ -5,21 +5,21 @@
 
 <body>
 <div class="app-wrapper">
-    <!-- Left Sidebar (highlights 'My Claims') -->
+    <!-- Left Sidebar -->
     <aside th:replace="~{fragments/layout :: sidebar('claims')}"></aside>
 
-    <!-- Main Workspace (properly offset by 260px via .main-content) -->
+    <!-- Main Workspace (properly offset from sidebar) -->
     <main class="main-content">
         <div th:replace="~{fragments/layout :: alerts}"></div>
 
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h2 class="fw-bold mb-1">My Claims</h2>
-                <p class="text-muted small mb-0">Submit new insurance claims and track their approval status.</p>
+                <p class="text-muted small mb-0">Submit, update, or withdraw insurance claims and track assessment status.</p>
             </div>
         </div>
 
-        <!-- 1. Claim Submission Form Card -->
+        <!-- 1. Create Claim Form Card -->
         <div class="etiqa-card mb-4">
             <div class="etiqa-card-header">
                 <i class="bi bi-file-earmark-plus me-2 text-warning"></i>Submit New Claim
@@ -41,12 +41,12 @@
                             <label class="form-label fw-semibold">Claim Amount (MYR)</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-white">RM</span>
-                                <input type="number" step="0.01" th:field="*{claimAmount}" class="form-control" placeholder="0.00" required/>
+                                <input type="number" step="0.01" min="1" th:field="*{claimAmount}" class="form-control" placeholder="0.00" required/>
                             </div>
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-semibold">Claim Description & Reason</label>
-                            <textarea th:field="*{description}" class="form-control" rows="3" placeholder="Describe the event, incident date, and reason for claim..."></textarea>
+                            <textarea th:field="*{description}" class="form-control" rows="3" placeholder="Describe the event, incident date, and reason for claim..." required></textarea>
                         </div>
                         <div class="col-12 text-end">
                             <button type="submit" class="btn btn-etiqa px-4 py-2">
@@ -58,41 +58,114 @@
             </div>
         </div>
 
-        <!-- 2. Claim History Table Card -->
+        <!-- 2. Claim History Table (Read, Update, Delete) -->
         <div class="etiqa-card">
-            <div class="etiqa-card-header">
-                <i class="bi bi-clock-history me-2 text-warning"></i>Claim History
+            <div class="etiqa-card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history me-2 text-warning"></i>Claim History</span>
+                <span class="badge bg-warning text-dark" th:text="${#lists.size(claims)} + ' Claims'"></span>
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th class="ps-3">Claim Reference</th>
+                            <th class="ps-3">Claim Ref</th>
                             <th>Type</th>
                             <th>Description</th>
-                            <th>Requested Amount</th>
+                            <th>Claimed (RM)</th>
+                            <th>Approved (RM)</th>
                             <th>Status</th>
-                            <th>Submission Date</th>
+                            <th>Submitted</th>
+                            <th class="text-end pe-3">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr th:if="${#lists.isEmpty(claims)}">
-                            <td colspan="6" class="text-center text-muted py-4">No claims submitted yet. Use the form above to submit your first claim.</td>
+                            <td colspan="8" class="text-center text-muted py-4">No claims submitted yet. Use the form above to submit your first claim.</td>
                         </tr>
                         <tr th:each="c : ${claims}">
                             <td class="ps-3 fw-bold text-dark" th:text="${c.claimNumber}">CLM-123456</td>
                             <td>
-                                <span class="badge bg-secondary opacity-75" th:text="${c.claimType}">Medical</span>
+                                <span class="badge bg-secondary-subtle text-dark" th:text="${c.claimType}">Medical</span>
                             </td>
-                            <td class="small text-muted" th:text="${c.description}">Outpatient care</td>
-                            <td class="fw-semibold text-dark" th:text="'RM ' + ${#numbers.formatDecimal(c.claimAmount, 1, 'COMMA', 2, 'POINT')}">RM 250.00</td>
+                            <td>
+                                <div class="small text-dark" th:text="${c.description}">Outpatient care</div>
+                                <div th:if="${c.rejectionReason != null}" class="small text-danger mt-1">
+                                    <i class="bi bi-exclamation-circle me-1"></i><span th:text="${c.rejectionReason}"></span>
+                                </div>
+                            </td>
+                            <td class="fw-semibold" th:text="'RM ' + ${#numbers.formatDecimal(c.claimAmount, 1, 'COMMA', 2, 'POINT')}">RM 250.00</td>
+                            <td class="fw-semibold text-success">
+                                <span th:if="${c.approvedAmount != null}" th:text="'RM ' + ${#numbers.formatDecimal(c.approvedAmount, 1, 'COMMA', 2, 'POINT')}"></span>
+                                <span th:if="${c.approvedAmount == null}" class="text-muted">-</span>
+                            </td>
                             <td>
                                 <span th:if="${c.status.name() == 'SUBMITTED'}" class="badge bg-info text-dark">SUBMITTED</span>
                                 <span th:if="${c.status.name() == 'UNDER_REVIEW'}" class="badge bg-warning text-dark">UNDER REVIEW</span>
                                 <span th:if="${c.status.name() == 'APPROVED'}" class="badge bg-success">APPROVED</span>
                                 <span th:if="${c.status.name() == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
                             </td>
-                            <td class="small text-muted" th:text="${#temporals.format(c.createdAt, 'dd MMM yyyy, HH:mm')}">07 Dec 2026, 09:15</td>
+                            <td class="small text-muted" th:text="${#temporals.format(c.createdAt, 'dd MMM yyyy, HH:mm')}">07 Dec 2026</td>
+                            <td class="text-end pe-3">
+                                <div th:if="${c.status.name() == 'SUBMITTED'}" class="d-inline-flex gap-1">
+                                    <!-- Edit Button (triggers modal) -->
+                                    <button type="button" class="btn btn-sm btn-outline-dark"
+                                            data-bs-toggle="modal"
+                                            th:attr="data-bs-target='#editModal-' + ${c.id}">
+                                        <i class="bi bi-pencil-square"></i> Edit
+                                    </button>
+
+                                    <!-- Delete / Withdraw Form -->
+                                    <form th:action="@{/customer/claims/{id}/delete(id=${c.id})}" method="post"
+                                          onsubmit="return confirm('Withdraw and delete this submitted claim?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                                <span th:if="${c.status.name() != 'SUBMITTED'}" class="small text-muted">Locked</span>
+
+                                <!-- Edit Claim Modal -->
+                                <div th:if="${c.status.name() == 'SUBMITTED'}" class="modal fade text-start"
+                                     th:id="'editModal-' + ${c.id}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <form th:action="@{/customer/claims/{id}/update(id=${c.id})}" method="post">
+                                                <div class="modal-header bg-dark text-white">
+                                                    <h5 class="modal-title fw-bold">
+                                                        Edit Claim <span class="text-warning" th:text="${c.claimNumber}"></span>
+                                                    </h5>
+                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <div class="mb-3">
+                                                        <label class="form-label fw-semibold">Claim Type</label>
+                                                        <select name="claimType" class="form-select" required>
+                                                            <option value="Medical" th:selected="${c.claimType == 'Medical'}">Medical / Outpatient</option>
+                                                            <option value="Travel" th:selected="${c.claimType == 'Travel'}">Travel & Interrupted Trip</option>
+                                                            <option value="Accident" th:selected="${c.claimType == 'Accident'}">Personal Accident</option>
+                                                            <option value="Property" th:selected="${c.claimType == 'Property'}">Property & Asset Damage</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label fw-semibold">Claim Amount (RM)</label>
+                                                        <input type="number" step="0.01" min="1" name="claimAmount"
+                                                               th:value="${c.claimAmount}" class="form-control" required/>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label fw-semibold">Description</label>
+                                                        <textarea name="description" class="form-control" rows="3"
+                                                                  th:text="${c.description}" required></textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-etiqa px-4">Save Changes</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
                         </tr>
                     </tbody>
                 </table>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Claims Analysis | Officer Portal', '/css/claims.css')}"></head>
+<body>
+
+<div class="app-wrapper">
+    <!-- Left Sidebar -->
+    <aside th:replace="~{fragments/layout :: sidebar('claimsAnalysis')}"></aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <!-- Top Banner -->
+        <div class="etiqa-card mb-4">
+            <div class="p-4 bg-dark text-white d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3"
+                 style="border-bottom: 4px solid var(--etiqa-yellow);">
+                <div>
+                    <span class="badge bg-warning text-dark fw-bold mb-2">CLAIMS INTELLIGENCE & ASSESSMENT</span>
+                    <h3 class="fw-bold mb-1">Claims Analysis & Approval Dashboard</h3>
+                    <p class="text-light text-opacity-75 mb-0 small">
+                        Analyze claim volume by policy category, approval ratios, and assess submitted policyholder claims.
+                    </p>
+                </div>
+                <div class="text-md-end">
+                    <div class="small text-warning text-uppercase fw-bold">Total Claimed Exposure</div>
+                    <div class="fs-3 fw-bold">
+                        RM <span th:text="${#numbers.formatDecimal(totalClaimedAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytical KPI Strip -->
+            <div class="row g-0 bg-white text-center border-top">
+                <div class="col-md-3 p-3 border-end">
+                    <small class="text-muted text-uppercase fw-semibold d-block">Total Claims Filed</small>
+                    <span class="fs-5 fw-bold text-dark" th:text="${totalClaims} + ' Claims'">0 Claims</span>
+                </div>
+                <div class="col-md-3 p-3 border-end">
+                    <small class="text-muted text-uppercase fw-semibold d-block">Claim Approval Rate</small>
+                    <span class="fs-5 fw-bold text-success">
+                        <span th:text="${#numbers.formatDecimal(approvalRate, 1, 'POINT', 1, 'POINT')}">0.0</span>%
+                    </span>
+                </div>
+                <div class="col-md-3 p-3 border-end">
+                    <small class="text-muted text-uppercase fw-semibold d-block">Total Approved Value</small>
+                    <span class="fs-5 fw-bold text-primary">
+                        RM <span th:text="${#numbers.formatDecimal(totalApprovedAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                    </span>
+                </div>
+                <div class="col-md-3 p-3">
+                    <small class="text-muted text-uppercase fw-semibold d-block">Average Claim Severity</small>
+                    <span class="fs-5 fw-bold text-dark">
+                        RM <span th:text="${#numbers.formatDecimal(averageClaimAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Analytics Row: Category Exposure Bars + Status Pipeline Breakdown -->
+        <div class="row g-4 mb-4">
+            <!-- Left: Claim Volume by Category -->
+            <div class="col-lg-7">
+                <div class="etiqa-card h-100">
+                    <div class="etiqa-card-header">
+                        <i class="bi bi-bar-chart-fill me-2 text-warning"></i>Claim Exposure by Category
+                    </div>
+                    <div class="p-4">
+                        <div th:each="entry : ${categoryAmountMap}" class="mb-3">
+                            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                <span>
+                                    <span th:text="${entry.key}">Medical</span>
+                                    <span class="text-muted fw-normal"
+                                          th:text="' (' + ${categoryCountMap[entry.key]} + ' claims)'"></span>
+                                </span>
+                                <span>
+                                    RM <span th:text="${#numbers.formatDecimal(entry.value, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                                </span>
+                            </div>
+                            <div class="progress" style="height: 10px; background-color: #e9ecef;">
+                                <div class="progress-bar bg-warning" role="progressbar"
+                                     th:style="'width:' + (${totalClaimedAmount > 0 ? (entry.value / totalClaimedAmount) * 100 : 0}) + '%'">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Claim Pipeline Status Distribution -->
+            <div class="col-lg-5">
+                <div class="etiqa-card h-100">
+                    <div class="etiqa-card-header">
+                        <i class="bi bi-pie-chart-fill me-2 text-warning"></i>Claim Pipeline Summary
+                    </div>
+                    <div class="p-4 d-flex flex-column justify-content-between">
+                        <ul class="list-group list-group-flush small">
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <span><span class="badge bg-info text-dark me-2">SUBMITTED</span> Awaiting Triage</span>
+                                <strong th:text="${submittedCount}">0</strong>
+                            </li>
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <span><span class="badge bg-warning text-dark me-2">UNDER REVIEW</span> Under Investigation</span>
+                                <strong th:text="${underReviewCount}">0</strong>
+                            </li>
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <span><span class="badge bg-success me-2">APPROVED</span> Approved & Sent to Payout</span>
+                                <strong th:text="${approvedCount}">0</strong>
+                            </li>
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <span><span class="badge bg-danger me-2">REJECTED</span> Declined Claims</span>
+                                <strong th:text="${rejectedCount}">0</strong>
+                            </li>
+                        </ul>
+
+                        <div class="mt-3 p-3 rounded bg-light border small text-muted">
+                            <i class="bi bi-arrow-right-circle-fill text-warning me-1"></i>
+                            Approving a claim automatically forwards the settlement amount to the <strong>Claim Officer Payout Queue</strong>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Table: Claims Assessment & Management Ledger -->
+        <div class="etiqa-card">
+            <div class="etiqa-card-header d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+                <span><i class="bi bi-clipboard-check me-2 text-warning"></i>Claims Assessment Ledger</span>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <form th:action="@{/officer/claims/analysis}" method="get" class="d-flex gap-1">
+                        <select name="claimType" class="form-select form-select-sm">
+                            <option value="ALL" th:selected="${currentType == 'ALL'}">All Types</option>
+                            <option value="Medical" th:selected="${currentType == 'Medical'}">Medical</option>
+                            <option value="Travel" th:selected="${currentType == 'Travel'}">Travel</option>
+                            <option value="Accident" th:selected="${currentType == 'Accident'}">Accident</option>
+                            <option value="Property" th:selected="${currentType == 'Property'}">Property</option>
+                        </select>
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="Search Ref or Name..."/>
+                        <button type="submit" class="btn btn-sm btn-warning fw-semibold text-dark">Filter</button>
+                    </form>
+
+                    <div class="btn-group btn-group-sm">
+                        <a th:href="@{/officer/claims/analysis(status='ALL', claimType=${currentType}, keyword=${keyword})}"
+                           class="btn" th:classappend="${currentStatus == 'ALL'} ? 'btn-warning fw-bold text-dark' : 'btn-outline-light'">ALL</a>
+                        <a th:href="@{/officer/claims/analysis(status='SUBMITTED', claimType=${currentType}, keyword=${keyword})}"
+                           class="btn" th:classappend="${currentStatus == 'SUBMITTED'} ? 'btn-info fw-bold text-dark' : 'btn-outline-light'">SUBMITTED</a>
+                        <a th:href="@{/officer/claims/analysis(status='UNDER_REVIEW', claimType=${currentType}, keyword=${keyword})}"
+                           class="btn" th:classappend="${currentStatus == 'UNDER_REVIEW'} ? 'btn-warning fw-bold text-dark' : 'btn-outline-light'">REVIEW</a>
+                        <a th:href="@{/officer/claims/analysis(status='APPROVED', claimType=${currentType}, keyword=${keyword})}"
+                           class="btn" th:classappend="${currentStatus == 'APPROVED'} ? 'btn-success fw-bold' : 'btn-outline-light'">APPROVED</a>
+                        <a th:href="@{/officer/claims/analysis(status='REJECTED', claimType=${currentType}, keyword=${keyword})}"
+                           class="btn" th:classappend="${currentStatus == 'REJECTED'} ? 'btn-danger fw-bold' : 'btn-outline-light'">REJECTED</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">Claim Ref</th>
+                            <th>Policyholder</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Claimed (RM)</th>
+                            <th>Status</th>
+                            <th class="text-end pe-3">Officer Decision</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(claimsList)}">
+                            <td colspan="7" class="text-center text-muted py-4">No claims match the selected filters.</td>
+                        </tr>
+                        <tr th:each="c : ${claimsList}">
+                            <td class="ps-3 fw-bold" th:text="${c.claimNumber}">CLM-100214</td>
+                            <td>
+                                <div class="fw-semibold" th:text="${c.customerName}">John Doe</div>
+                                <div class="small text-muted" th:text="${c.customerId}">CUST001</div>
+                            </td>
+                            <td><span class="badge bg-secondary-subtle text-dark" th:text="${c.claimType}">Medical</span></td>
+                            <td class="small" th:text="${c.description}">Description</td>
+                            <td class="fw-bold" th:text="'RM ' + ${#numbers.formatDecimal(c.claimAmount, 1, 'COMMA', 2, 'POINT')}">RM 480.00</td>
+                            <td>
+                                <span th:if="${c.status.name() == 'SUBMITTED'}" class="badge bg-info text-dark">SUBMITTED</span>
+                                <span th:if="${c.status.name() == 'UNDER_REVIEW'}" class="badge bg-warning text-dark">UNDER REVIEW</span>
+                                <span th:if="${c.status.name() == 'APPROVED'}" class="badge bg-success">APPROVED</span>
+                                <span th:if="${c.status.name() == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
+                            </td>
+                            <td class="text-end pe-3">
+                                <div th:if="${c.status.name() == 'SUBMITTED' or c.status.name() == 'UNDER_REVIEW'}" class="d-inline-flex gap-1">
+                                    <form th:if="${c.status.name() == 'SUBMITTED'}"
+                                          th:action="@{/officer/claims/{id}/review(id=${c.id})}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-warning text-dark fw-semibold">Review</button>
+                                    </form>
+                                    <form th:action="@{/officer/claims/{id}/approve(id=${c.id})}" method="post">
+                                        <input type="hidden" name="approvedAmount" th:value="${c.claimAmount}"/>
+                                        <button type="submit" class="btn btn-sm btn-success fw-semibold">Approve</button>
+                                    </form>
+                                    <form th:action="@{/officer/claims/{id}/reject(id=${c.id})}" method="post">
+                                        <input type="hidden" name="rejectionReason" value="Exceeds policy coverage limit"/>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold">Reject</button>
+                                    </form>
+                                </div>
+                                <div th:if="${c.status.name() == 'APPROVED'}" class="small text-success fw-semibold">
+                                    Approved: RM <span th:text="${#numbers.formatDecimal(c.approvedAmount, 1, 'COMMA', 2, 'POINT')}"></span>
+                                </div>
+                                <div th:if="${c.status.name() == 'REJECTED'}" class="small text-danger">
+                                    <span th:text="${c.rejectionReason}"></span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: footer}"></div>
+    </main>
+</div>
+
+</body>
+</html>     

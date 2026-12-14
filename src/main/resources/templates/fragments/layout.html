@@ -94,6 +94,18 @@
                th:href="@{/risk/audit-trail}">
                 <i class="bi bi-journal-text me-2"></i> Audit Trail
             </a>
+            
+            <a class="sidebar-link"
+               th:classappend="${activeTab == 'claimsAnalysis'} ? 'active' : ''"
+               th:href="@{/officer/claims/analysis}">
+                <i class="bi bi-clipboard-data-fill me-2"></i> Claims Analysis
+            </a>
+
+            <a class="sidebar-link"
+               th:classappend="${activeTab == 'paymentOfficer'} ? 'active' : ''"
+               th:href="@{/officer/payouts}">
+                <i class="bi bi-shield-check me-2"></i> Claim Officer Portal
+            </a>
         </nav>
     </div>
 
