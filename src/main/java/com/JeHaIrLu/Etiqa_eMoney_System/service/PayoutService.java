@@ -49,8 +49,10 @@ public class PayoutService {
         transactions.add(tx3);
 
         // Approved Claims Available for Customer Payout Request
-        approvedClaims.add(new PayoutApproved(1L, "CLM-2026-108", "Motor Accident Repair Claim", new BigDecimal("1500.00")));
-        approvedClaims.add(new PayoutApproved(2L, "CLM-2026-112", "Dental & Optical Benefit Claim", new BigDecimal("300.00")));
+        approvedClaims
+                .add(new PayoutApproved(1L, "CLM-2026-108", "Motor Accident Repair Claim", new BigDecimal("1500.00")));
+        approvedClaims.add(
+                new PayoutApproved(2L, "CLM-2026-112", "Dental & Optical Benefit Claim", new BigDecimal("300.00")));
 
         // Customer Linked Bank Accounts
         linkedBanks.add(new PayoutBank(1L, "Maybank", "**** 4821", "Jeremy Geafri"));
@@ -93,7 +95,8 @@ public class PayoutService {
 
     public List<PayoutTransaction> getTransactionsByStatus(String status) {
         return transactions.stream()
-                .filter(tx -> status == null || "ALL".equalsIgnoreCase(status) || tx.getStatus().equalsIgnoreCase(status))
+                .filter(tx -> status == null || "ALL".equalsIgnoreCase(status)
+                        || tx.getStatus().equalsIgnoreCase(status))
                 .sorted(Comparator.comparing(PayoutTransaction::getCreatedAt).reversed())
                 .collect(Collectors.toList());
     }
@@ -209,13 +212,61 @@ public class PayoutService {
                 .count();
     }
 
-    public void approvePayout(Long id, String remarks) {
+    public void approvePayout(Long id, BigDecimal approvedAmount, String remarks) {
         OfficerPayout payout = getPayoutById(id);
         if (!"PENDING".equalsIgnoreCase(payout.getStatus())) {
             throw new IllegalArgumentException("This payout has already been processed.");
         }
+
+        if (approvedAmount != null && approvedAmount.compareTo(BigDecimal.ZERO) > 0) {
+            payout.setAmount(approvedAmount);
+        }
+
         payout.setStatus("APPROVED");
-        payout.setOfficerRemarks(remarks);
+        payout.setOfficerRemarks(remarks != null && !remarks.isBlank()
+                ? remarks.trim()
+                : "Verified and approved by Claims Officer.");
         payout.setApprovedAt(LocalDateTime.now());
+
+        // Sync approval to matching customer transaction & credit eMoney wallet if
+        // linked
+        transactions.stream()
+                .filter(tx -> "PENDING".equalsIgnoreCase(tx.getStatus())
+                        && tx.getDetail() != null
+                        && tx.getDetail().startsWith(payout.getClaimNumber()))
+                .findFirst()
+                .ifPresent(tx -> {
+                    tx.setAmount(payout.getAmount());
+                    tx.setStatus("APPROVED");
+                    tx.setUpdatedAt(LocalDateTime.now());
+                    tx.setRemarks(payout.getOfficerRemarks());
+                    walletBalance = walletBalance.add(payout.getAmount());
+                });
+    }
+
+    public void rejectPayout(Long id, String reason) {
+        OfficerPayout payout = getPayoutById(id);
+        if (!"PENDING".equalsIgnoreCase(payout.getStatus())) {
+            throw new IllegalArgumentException("This payout has already been processed.");
+        }
+
+        String rejectionNote = (reason != null && !reason.isBlank())
+                ? reason.trim()
+                : "Rejected by Claims Officer.";
+
+        payout.setStatus("REJECTED");
+        payout.setOfficerRemarks(rejectionNote);
+
+        // Sync rejection to matching customer transaction if linked
+        transactions.stream()
+                .filter(tx -> "PENDING".equalsIgnoreCase(tx.getStatus())
+                        && tx.getDetail() != null
+                        && tx.getDetail().startsWith(payout.getClaimNumber()))
+                .findFirst()
+                .ifPresent(tx -> {
+                    tx.setStatus("REJECTED");
+                    tx.setUpdatedAt(LocalDateTime.now());
+                    tx.setRemarks(rejectionNote);
+                });
     }
 }

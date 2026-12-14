@@ -119,23 +119,55 @@ public class PayoutController {
     }
 
     @GetMapping("/officer/payouts/{id:\\d+}/approve")
-    public String showApprovePayoutPage(@PathVariable Long id, Model model) {
-        model.addAttribute("payout", payoutService.getPayoutById(id));
-        return "officer/ClaimOfficerApprove";
+    public String showApprovePayoutPage(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        try {
+            model.addAttribute("payout", payoutService.getPayoutById(id));
+            return "officer/ClaimOfficerApprove";
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/officer/payouts";
+        }
     }
 
     @PostMapping("/officer/payouts/{id:\\d+}/approve")
     public String approvePayout(
             @PathVariable Long id,
+            @RequestParam(required = false) BigDecimal approvedAmount,
             @RequestParam(required = false) String remarks,
             RedirectAttributes redirectAttributes) {
 
-        OfficerPayout payout = payoutService.getPayoutById(id);
-        payoutService.approvePayout(id, remarks);
+        try {
+            OfficerPayout payout = payoutService.getPayoutById(id);
+            payoutService.approvePayout(id, approvedAmount, remarks);
 
-        redirectAttributes.addFlashAttribute(
-                "successMessage",
-                "Payout " + payout.getReferenceId() + " approved and credited to customer eMoney wallet.");
+            String msg = "Claim " + payout.getClaimNumber() + " (" + payout.getReferenceId() + ") approved and credited to customer eMoney wallet.";
+            redirectAttributes.addFlashAttribute("successMessage", msg);
+            redirectAttributes.addFlashAttribute("successMsg", msg);
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            redirectAttributes.addFlashAttribute("errorMsg", e.getMessage());
+        }
+
+        return "redirect:/officer/payouts";
+    }
+
+    @PostMapping("/officer/payouts/{id:\\d+}/reject")
+    public String rejectPayout(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "Policy limit exceeded") String reason,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            OfficerPayout payout = payoutService.getPayoutById(id);
+            payoutService.rejectPayout(id, reason);
+
+            String msg = "Claim " + payout.getClaimNumber() + " (" + payout.getReferenceId() + ") has been rejected.";
+            redirectAttributes.addFlashAttribute("errorMessage", msg);
+            redirectAttributes.addFlashAttribute("errorMsg", msg);
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            redirectAttributes.addFlashAttribute("errorMsg", e.getMessage());
+        }
 
         return "redirect:/officer/payouts";
     }
